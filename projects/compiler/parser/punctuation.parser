@@ -8,6 +8,7 @@ export module otava.parser.punctuation;
 [implementation]import otava.ast;
 [implementation]import otava.token;
 [implementation]import otava.lexer;
+[implementation]import otava.lex;
 
 parser PunctuationParser
 {

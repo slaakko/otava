@@ -1,5 +1,5 @@
 
-// this file has been automatically generated from 'D:/work/otava/ooc/projects/soul/ooslg/lexer_file.parser' using soul parser generator ospg version 0.3.1
+// this file has been automatically generated from 'D:/work/otava/ooc/projects/soul/ooslg/lexer_file.parser' using soul parser generator ospg version 0.3.4
 
 module soul.slg.lexer.file.parser;
 
@@ -19,6 +19,7 @@ import soul.cpp.statement.parser;
 import soul.cpp.declarator.parser;
 import soul.ast.cpp;
 import soul.lex.slg;
+import soul.lex.lexers;
 
 namespace soul::slg::lexer::file::parser {
 

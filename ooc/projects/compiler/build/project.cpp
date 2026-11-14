@@ -36,9 +36,11 @@ bool ProjectLess::operator()(Project* left, Project* right) const noexcept
 }
 
 Project::Project(const std::string& filePath_, const std::string& name_) :
-    fileMap(nullptr), filePath(filePath_), name(name_), initialized(false), scanned(false), loaded(false), target(Target::program), projectId()
+    fileMap(nullptr), filePath(filePath_), name(name_), initialized(false), scanned(false), loaded(false), target(Target::program), projectId(), 
+    disableEhCleanupFnsRead(false)
 {
     rootDir = util::Path::GetDirectoryName(filePath);
+    disableEhCleanupFnsFilePath = util::GetFullPath(util::Path::Combine(rootDir, "disable_eh_cleanup_fns.txt"));
 }
 
 std::int16_t Project::Id() const noexcept
@@ -327,6 +329,10 @@ bool Project::UpToDate(const std::string& config, int optLevel, const std::set<s
             return false;
         }
     }
+    if (util::FileExists(disableEhCleanupFnsFilePath) && util::LastWriteTime(disableEhCleanupFnsFilePath) > util::LastWriteTime(outputFilePath))
+    {
+        return false;
+    }
     for (const auto& m : modules)
     {
         if (m)
@@ -376,12 +382,12 @@ bool Project::ReferencesUpToDate() const noexcept
     return true;
 }
 
-bool Project::InterfaceUnitsUpToDate() const noexcept
+bool Project::InterfaceUnitsUpToDate(otava::symbols::Context* context) noexcept
 {
     for (std::int32_t interfaceFileIndex : interfaceFiles)
     {
         otava::symbols::Module* module = GetModule(interfaceFileIndex);
-        if (!module->UpToDate())
+        if (!module->UpToDate(context))
         {
             return false;
         }
@@ -402,6 +408,101 @@ otava::symbols::SymbolId Project::GetIrId(const std::string& groupFullName, otav
 void Project::SetIrId(const std::string& groupFullName, otava::symbols::Cardinality arity, otava::symbols::SymbolId irId)
 {
     irIdMap[std::make_pair(groupFullName, arity)] = irId;
+}
+
+void Project::SaveIrIdMap(const std::string& irIdMapFilePath)
+{
+    util::FileStream fs(irIdMapFilePath, util::OpenMode::write | util::OpenMode::binary);
+    util::BufferedStream bufStream(fs);
+    util::BinaryStreamWriter writer(bufStream);
+    int count = int(irIdMap.size());
+    writer.Write(count);
+    for (const auto& p : irIdMap)
+    {
+        writer.Write(p.first.first);
+        writer.Write(otava::symbols::ToUnderlying(p.first.second));
+        writer.Write(otava::symbols::ToUnderlying(p.second));
+    }
+}
+
+void Project::LoadIrIdMap(const std::string& irIdMapFilePath)
+{
+    util::FileStream fs(irIdMapFilePath, util::OpenMode::read | util::OpenMode::binary);
+    util::BufferedStream bufStream(fs);
+    util::BinaryStreamReader reader(bufStream);
+    int count = reader.ReadInt();
+    for (int i = 0; i < count; ++i)
+    {
+        std::string groupFullName = reader.ReadUtf8String();
+        otava::symbols::Cardinality arity(otava::symbols::Cardinality(reader.ReadUInt()));
+        otava::symbols::SymbolId irId(otava::symbols::SymbolId(reader.ReadULong()));
+        SetIrId(groupFullName, arity, irId);
+    }
+}
+
+void Project::LoadDisableEhCleanupFns()
+{
+    for (const auto& ref : referencedProjects)
+    {
+        ref->LoadDisableEhCleanupFns();
+    }
+    if (disableEhCleanupFnsRead) return;
+    disableEhCleanupFnsRead = true;
+    if (util::FileExists(disableEhCleanupFnsFilePath))
+    {
+        std::string fn;
+        std::string fns = util::ReadFile(disableEhCleanupFnsFilePath);
+        if (!fns.empty() && fns.back() != '\n' && fns.back() != '\r')
+        {
+            fns.append(1, '\n');
+        }
+        int state = 0;
+        for (char c : fns)
+        {
+            switch (state)
+            {
+            case 0:
+            {
+                if (c != '\n' && c != '\r')
+                {
+                    fn.append(1, c);
+                }
+                else
+                {
+                    disableEhCleanupFns.push_back(fn);
+                    fn.clear();
+                    state = 1;
+                }
+                break;
+            }
+            case 1:
+            {
+                if (c != '\n' && c != '\r')
+                {
+                    fn.append(1, c);
+                    state = 0;
+                }
+                break;
+            }
+            }
+        }
+    }
+}
+
+void Project::MakeSkipInvokeCheckingSet()
+{
+    LoadDisableEhCleanupFns();
+    for (const auto& ref : referencedProjects)
+    {
+        for (const auto& fn : ref->disableEhCleanupFns)
+        {
+            skipInvokeCheckingSet.insert(fn);
+        }
+    }
+    for (const auto& fn : disableEhCleanupFns)
+    {
+        skipInvokeCheckingSet.insert(fn);
+    }
 }
 
 } // namespace otava::build

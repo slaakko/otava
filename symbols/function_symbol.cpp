@@ -1192,6 +1192,10 @@ void FunctionSymbol::GenerateVirtualFunctionCall(Emitter& emitter, std::vector<B
             emitter.Stack().Push(adjustedThisPtr);
         }
     }
+#ifdef DEBUG_VCALL
+    otava::intermediate::Value* msg = emitter.EmitStringValue("null call for virtual function '" + FullName(context) + "'");
+    emitter.CheckVFnNull(callee, emitter.MakePtrType(functionType), msg);
+#endif
     std::vector<otava::intermediate::Value*> arguments;
     arguments.resize(na);
     for (int i = 0; i < na; ++i)
@@ -1830,6 +1834,18 @@ void FunctionDefinitionSymbol::SetVTabIndex(std::int32_t vtabIndex_) noexcept
         declaration->SetVTabIndex(vtabIndex_);
     }
     FunctionSymbol::SetVTabIndex(vtabIndex_);
+}
+
+Scope* FunctionDefinitionSymbol::GetNamespaceScope(Context* context) noexcept
+{
+    if (parentFn)
+    {
+        return parentFn->GetNamespaceScope(context);
+    }
+    else
+    {
+        return GetScope()->GetNamespaceScope(context);
+    }
 }
 
 ExplicitlyInstantiatedFunctionDefinitionSymbol::ExplicitlyInstantiatedFunctionDefinitionSymbol(Module* module_, SymbolId id_) :

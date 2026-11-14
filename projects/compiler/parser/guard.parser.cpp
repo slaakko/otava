@@ -1,5 +1,5 @@
 
-// this file has been automatically generated from 'D:/work/otava/projects/compiler/parser/guard.parser' using soul parser generator ospg version 0.3.1
+// this file has been automatically generated from 'D:/work/otava/projects/compiler/parser/guard.parser' using soul parser generator ospg version 0.3.4
 
 module otava.parser.guard;
 
@@ -9,6 +9,7 @@ import soul.ast.spg;
 import soul.ast.source_pos;
 import soul.ast.span;
 import otava.lexer;
+import otava.lex;
 
 namespace otava::parser::guard {
 

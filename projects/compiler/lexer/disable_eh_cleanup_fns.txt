@@ -1,0 +1,1 @@
+soul::lexer::Lexer<otava::lexer::OtavaLexer<char32_t>, char32_t>::NextToken()

@@ -17,6 +17,7 @@ export module otava.parser.enums;
 [implementation]import otava.parser.type;
 [implementation]import otava.token;
 [implementation]import otava.lexer;
+[implementation]import otava.lex;
 
 parser EnumParser
 {

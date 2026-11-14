@@ -26,6 +26,7 @@ import otava.symbols.function_table;
 import otava.symbols.modules;
 import otava.symbols.scope;
 import otava.symbols.statement_binder;
+import otava.symbols.symbol_index_map;
 import otava.symbols.trace;
 import otava.parser.spg.rules;
 import otava.parser.module_dependency;
@@ -221,9 +222,9 @@ void ScanDependencies(Project* project, std::int32_t fileId, bool implementation
     lexer.SetRuleNameMapPtr(otava::parser::spg::rules::GetRuleNameMapPtr());
     context->SetLexer(&lexer);
     context->SetCurrentProject(project);
-    if (project->HasDefine("NOWARN"))
+    if (project->HasDefine("WARNINGS"))
     {
-        context->SetFlag(otava::symbols::ContextFlags::noWarnings);
+        context->SetFlag(otava::symbols::ContextFlags::warnings);
     }
     using LexerType = decltype(lexer);
     std::unique_ptr<otava::ast::Node> node = otava::parser::module_dependency::ModuleDependencyParser<LexerType>::Parse(lexer, context);
@@ -262,8 +263,29 @@ void WriteFilesFile(const std::string& projectFilesPath, const std::vector<std::
     }
 }
 
-void BuildSequentially(Project* project, const std::string& config, int optLevel, const std::string& optFn, BuildFlags flags, std::ostream* outFile)
+void WriteFnFilePathsFile(Project* project, const std::string& config, int optLevel, const std::set<std::string>& configurations, const std::string& fnFilePathsFilePath)
 {
+    std::ofstream fnFilePathsFile(fnFilePathsFilePath);
+    if (!fnFilePathsFile)
+    {
+        otava::symbols::SetExceptionThrown();
+        throw std::runtime_error("could not create file '" + fnFilePathsFilePath + "'");
+    }
+    for (const auto& ref : project->ReferencedProjects())
+    {
+        std::string moduleDirPath = otava::symbols::MakeModuleDirPath(ref->RootDir(), config, optLevel, configurations);
+        std::string fnsFilePath = util::GetFullPath(util::Path::Combine(moduleDirPath, "fns.txt"));
+        fnFilePathsFile << fnsFilePath << "\n";
+    }
+    std::string moduleDirPath = otava::symbols::MakeModuleDirPath(project->RootDir(), config, optLevel, configurations);
+    std::string fnsFilePath = util::GetFullPath(util::Path::Combine(moduleDirPath, "fns.txt"));
+    fnFilePathsFile << fnsFilePath << "\n";
+}
+
+void BuildSequentially(Project* project, const std::string& config, int optLevelParam, const std::string& optFn, BuildFlags flags, std::ostream* outFile)
+{
+    project->MakeSkipInvokeCheckingSet();
+    std::unordered_set<std::string>* skipInvokeSettingSet = project->GetSkipInvokeCheckingSet();
     otava::symbols::ResetCompileEnded();
     otava::symbols::ModuleMapper moduleMapper;
     otava::ast::NodeIdFactory nodeIdFactory;
@@ -275,7 +297,7 @@ void BuildSequentially(Project* project, const std::string& config, int optLevel
         project->AddDefine(symbol, 1);
     }
     bool releaseCfg = configurations.find("release") != configurations.end();
-    optLevel = otava::symbols::GetOptLevel(optLevel, releaseCfg);
+    int optLevel = otava::symbols::GetOptLevel(optLevelParam, releaseCfg);
     std::string moduleDirPath = otava::symbols::MakeModuleDirPath(project->RootDir(), config, optLevel, configurations);
     otava::symbols::FunctionTable functionTable;
     otava::symbols::SetFunctionTable(&functionTable);
@@ -408,9 +430,18 @@ void BuildSequentially(Project* project, const std::string& config, int optLevel
     std::cout << "> building project '" << project->Name() << "'..." << "\n";
     otava::symbols::Context moduleContext;
     moduleContext.SetModuleMapper(&moduleMapper);
-    if (project->HasDefine("NOWARN"))
+    moduleContext.SetCurrentConfig(config);
+    moduleContext.SetCurrentConfigurations(configurations);
+    if (configurations.find("release") != configurations.end())
     {
-        moduleContext.SetFlag(otava::symbols::ContextFlags::noWarnings);
+        moduleContext.SetReleaseConfig();
+    }
+    moduleContext.SetOptLevel(optLevel);
+    moduleContext.SetOptFn(optFn);
+    moduleContext.SetCurrentProject(project);
+    if (project->HasDefine("WARNINGS"))
+    {
+        moduleContext.SetFlag(otava::symbols::ContextFlags::warnings);
     }
     otava::symbols::Index importIndex = otava::symbols::Index(otava::symbols::ToUnderlying(moduleMapper.ModuleCount()));
     if (project->GetTarget() == Target::program)
@@ -444,7 +475,7 @@ void BuildSequentially(Project* project, const std::string& config, int optLevel
     soul::lexer::FileMap* fileMap = project->GetFileMap();
     std::vector<std::pair<std::int32_t, std::string>> files;
     std::vector<std::int32_t> topologicalOrder = MakeTopologicalOrder(project->InterfaceFiles(), project);
-    if ((flags & BuildFlags::rebuild) != BuildFlags::none || !project->ReferencesUpToDate() || !project->InterfaceUnitsUpToDate())
+    if ((flags & BuildFlags::rebuild) != BuildFlags::none || !project->InterfaceUnitsUpToDate(&moduleContext))
     {
         for (std::int32_t file : topologicalOrder)
         {
@@ -481,9 +512,9 @@ void BuildSequentially(Project* project, const std::string& config, int optLevel
             {
                 context->SetReleaseConfig();
             }
-            if (project->HasDefine("NOWARN"))
+            if (project->HasDefine("WARNINGS"))
             {
-                context->SetFlag(otava::symbols::ContextFlags::noWarnings);
+                context->SetFlag(otava::symbols::ContextFlags::warnings);
             }
             if (project->HasDefine("DEBUG_MEMORY"))
             {
@@ -491,7 +522,9 @@ void BuildSequentially(Project* project, const std::string& config, int optLevel
             }
             context->SetFileMap(project->GetFileMap());
             context->SetDebugOutputStream(outFile);
+            context->SetSkipInvokeCheckingSet(skipInvokeSettingSet);
             std::unique_ptr<otava::symbols::Module> module = project->ReleaseModule(file);
+            moduleMapper.ResetModule(module->Name());
             context->SetModule(module.get());
             context->SetCompileUnitModule(module.get());
             module->Init(context.get());
@@ -526,31 +559,80 @@ void BuildSequentially(Project* project, const std::string& config, int optLevel
             project->GetIndex().import(module->GetSymbolTable()->ClassIndex());
             module->Write(project->RootDir(), config, optLevel, context.get(), configurations);
             context.reset();
+            std::string ftabFilePath = util::GetFullPath(util::Path::Combine(moduleDir, util::Path::GetFileName(filePath) + ".fns.txt"));
+            module->GetFunctionTable().Write(ftabFilePath);
             moduleMapper.RemoveModule(module.get());
             moduleMapper.AddModuleInfo(module.get());
             builtModules.push_back(std::move(module));
         }
+        std::string symbolIndexFilePath = util::GetFullPath(util::Path::Combine(moduleDir, "symbol_index.bin"));
+        moduleMapper.GetSymbolIndexMap()->Save(symbolIndexFilePath);
+        std::string irIdFilePath = util::GetFullPath(util::Path::Combine(moduleDir, "ir_id_map.bin"));
+        project->SaveIrIdMap(irIdFilePath);
     }
     else
     {
-        if ((flags & BuildFlags::verbose) != BuildFlags::none)
-        {
-            std::cout << "> loading module interface units..." << "\n";
-        }
-        for (int file :topologicalOrder)
+        for (int file : topologicalOrder)
         {
             std::unique_ptr<otava::symbols::Module> module = project->ReleaseModule(file);
-            std::string moduleName = module->Name();
             moduleMapper.RemoveModule(module.get());
-            otava::symbols::Module* m = moduleMapper.LoadModule(moduleName, config, optLevel, configurations, &moduleContext);
             std::string filePath = fileMap->GetFilePath(file);
             std::string asmFileName = util::Path::GetFileName(filePath) + ".asm";
             asmFileNames.push_back(asmFileName);
+            std::string ftabFilePath = util::GetFullPath(util::Path::Combine(moduleDir, util::Path::GetFileName(filePath) + ".fns.txt"));
+            if (util::FileExists(ftabFilePath))
+            {
+                otava::symbols::FunctionTable ftab;
+                ftab.Read(ftabFilePath);
+                otava::symbols::FunctionTable* globalFTab = otava::symbols::GetFunctionTable();
+                if (globalFTab)
+                {
+                    globalFTab->Add(ftab);
+                }
+            }
+        }
+        std::string symbolIndexFilePath = util::GetFullPath(util::Path::Combine(moduleDir, "symbol_index.bin"));
+        if (util::FileExists(symbolIndexFilePath))
+        {
+            moduleMapper.GetSymbolIndexMap()->Load(symbolIndexFilePath);
+        }
+        std::string irIdFilePath = util::GetFullPath(util::Path::Combine(moduleDir, "ir_id_map.bin"));
+        if (util::FileExists(irIdFilePath))
+        {
+            project->LoadIrIdMap(irIdFilePath);
         }
     }
     for (std::int32_t file : project->SourceFiles())
     {
         std::string filePath = fileMap->GetFilePath(file);
+        std::unique_ptr<otava::symbols::Module> module = project->ReleaseModule(file);
+        std::string asmFilePath = util::Path::Combine(moduleDir, util::Path::GetFileName(module->FilePath()) + ".asm");
+        module->SetAsmFilePath(asmFilePath);
+        if ((flags & BuildFlags::rebuild) == BuildFlags::none && module->UpToDate(&moduleContext))
+        {
+            moduleMapper.RemoveModule(module.get());
+            std::string asmFileName = util::Path::GetFileName(filePath) + ".asm";
+            asmFileNames.push_back(asmFileName);
+            std::string scountFilePath = util::GetFullPath(util::Path::Combine(moduleDir, util::Path::GetFileName(filePath) + ".scount"));
+            if (util::FileExists(scountFilePath))
+            {
+                otava::symbols::SymbolCounts scounts;
+                scounts.Load(scountFilePath);
+                moduleMapper.GetSymbolIndexMap()->AddCounts(scounts);
+            }
+            std::string ftabFilePath = util::GetFullPath(util::Path::Combine(moduleDir, util::Path::GetFileName(filePath) + ".fns.txt"));
+            if (util::FileExists(ftabFilePath))
+            {
+                otava::symbols::FunctionTable ftab;
+                ftab.Read(ftabFilePath);
+                otava::symbols::FunctionTable* globalFTab = otava::symbols::GetFunctionTable();
+                if (globalFTab)
+                {
+                    globalFTab->Add(ftab);
+                }
+            }
+            continue;
+        }
         std::cout << "> " << filePath << "\n";
         files.push_back(std::make_pair(file, filePath));
         soul::lexer::Lexer<otava::lexer::OtavaLexer<char32_t>, char32_t> lexer = otava::lexer::MakeLexer(
@@ -572,6 +654,7 @@ void BuildSequentially(Project* project, const std::string& config, int optLevel
         context->SetCurrentConfigurations(configurations);
         context->SetOptLevel(optLevel);
         context->SetOptFn(optFn);
+        context->SetSkipInvokeCheckingSet(skipInvokeSettingSet);
         std::string compileUnitId = "compile_unit_" + util::GetSha1MessageDigest(filePath);
         context->GetBoundCompileUnit()->SetId(compileUnitId);
         context->SetCurrentProject(project);
@@ -583,9 +666,9 @@ void BuildSequentially(Project* project, const std::string& config, int optLevel
         {
             context->SetReleaseConfig();
         }
-        if (project->HasDefine("NOWARN"))
+        if (project->HasDefine("WARNINGS"))
         {
-            context->SetFlag(otava::symbols::ContextFlags::noWarnings);
+            context->SetFlag(otava::symbols::ContextFlags::warnings);
         }
         if (project->HasDefine("DEBUG_MEMORY"))
         {
@@ -593,7 +676,6 @@ void BuildSequentially(Project* project, const std::string& config, int optLevel
         }
         context->SetFileMap(project->GetFileMap());
         context->SetDebugOutputStream(outFile);
-        std::unique_ptr<otava::symbols::Module> module = project->ReleaseModule(file);
         context->SetModule(module.get());
         context->SetCompileUnitModule(module.get());
         module->Init(context.get());
@@ -624,6 +706,10 @@ void BuildSequentially(Project* project, const std::string& config, int optLevel
             functionCallsInlined += context->FunctionCallsInlined();
         }
         context.reset();
+        std::string ftabFilePath = util::GetFullPath(util::Path::Combine(moduleDir, util::Path::GetFileName(filePath) + ".fns.txt"));
+        module->GetFunctionTable().Write(ftabFilePath);
+        std::string scountFilePath = util::GetFullPath(util::Path::Combine(moduleDir, util::Path::GetFileName(filePath) + ".scount"));
+        module->GetSymbolCounts().Save(scountFilePath);
         moduleMapper.RemoveModule(module.get());
         moduleMapper.AddModuleInfo(module.get());
         builtModules.push_back(std::move(module));
@@ -680,9 +766,10 @@ void BuildSequentially(Project* project, const std::string& config, int optLevel
         }
         otava::symbols::Context mainUnitContext;
         mainUnitContext.SetModuleMapper(&moduleMapper);
-        if (project->HasDefine("NOWARN"))
+        mainUnitContext.SetSkipInvokeCheckingSet(skipInvokeSettingSet);
+        if (project->HasDefine("WARNINGS"))
         {
-            mainUnitContext.SetFlag(otava::symbols::ContextFlags::noWarnings);
+            mainUnitContext.SetFlag(otava::symbols::ContextFlags::warnings);
         }
         std::string mainAsmFileName = GenerateMainUnit(moduleMapper, util::Path::Combine(util::Path::GetDirectoryName(projectFilePath), cppFileName),
             mainFunctionIrName, mainFunctionParams, allCompileUnitInitFunctionNames, config, optLevel, project, configurations, &mainUnitContext);
@@ -737,7 +824,17 @@ void BuildSequentially(Project* project, const std::string& config, int optLevel
     WriteFilesFile(projectFilesPath, files);
     std::string modulesFilePath = util::GetFullPath(util::Path::Combine(moduleDirPath, project->Name() + ".modules.txt"));
     std::ofstream modulesTextFile(modulesFilePath);
+    if (!modulesTextFile)
+    {
+        otava::symbols::SetExceptionThrown();
+        throw std::runtime_error("could not create file '" + modulesFilePath + "'");
+    }
     moduleMapper.PrintModules(modulesTextFile);
+    std::string fnFilesPath = util::GetFullPath(util::Path::Combine(moduleDirPath, "fn_file_paths.txt"));
+    if (project->GetTarget() == Target::program)
+    {
+        WriteFnFilePathsFile(project, config, optLevel, configurations, fnFilesPath);
+    }
     otava::symbols::SetCompileEnded();
     std::cout << "project '" << project->Name() << "' built successfully" << "\n";
 }

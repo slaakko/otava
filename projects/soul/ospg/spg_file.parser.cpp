@@ -1,5 +1,5 @@
 
-// this file has been automatically generated from 'D:/work/otava/projects/soul/ospg/spg_file.parser' using soul parser generator ospg version 0.3.1
+// this file has been automatically generated from 'D:/work/otava/projects/soul/ospg/spg_file.parser' using soul parser generator ospg version 0.3.4
 
 module soul.spg.spg.file.parser;
 
@@ -14,6 +14,7 @@ import soul.punctuation.token;
 import soul.tool.token;
 import soul.common.common.parser;
 import soul.lex.spg;
+import soul.lex.lexers;
 
 namespace soul::spg::spg::file::parser {
 

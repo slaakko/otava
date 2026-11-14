@@ -3605,9 +3605,10 @@ std::unique_ptr<BoundExpressionNode> BindExpression(otava::ast::Node* node, Cont
     soul::ast::FullSpan fullSpan = node->GetFullSpan();
     Scope* scope = nullptr;
     bool acquireTemporaryDestructorCalls = context->GetFlag(ContextFlags::acquireTemporaryDestructorCalls);
+    FlagResetter acquireResetter;
     if (acquireTemporaryDestructorCalls)
     {
-        context->PushResetFlag(ContextFlags::acquireTemporaryDestructorCalls);
+        acquireResetter.Reset(context, ContextFlags::acquireTemporaryDestructorCalls);
     }
     std::unique_ptr<BoundExpressionNode> expr = BindExpression(node, context, SymbolGroupKind::all, scope);
     if (booleanChild && expr && !expr->GetType()->IsBoolType())
@@ -3645,11 +3646,10 @@ std::unique_ptr<BoundExpressionNode> BindExpression(otava::ast::Node* node, Cont
             if (expr && context->GetBoundFunction()->HasTemporaryDestructorCalls())
             {
                 expr->SetDestructTemporariesNode(
-                    new BoundDestructTemporariesNode(fullSpan, context->GetBoundFunction()->GetTemporaryDestructorCalls()));
+                    new BoundDestructTemporariesNode(fullSpan, GetTemporaryDestructorCalls(context->GetBoundFunction())));
                 expr->SetTemporaryDestructorCallsObtained();
             }
         }
-        context->PopFlags();
     }
     if (expr && expr->GetType() && expr->GetType()->HasForwardClassDeclarationSymbol(context))
     {

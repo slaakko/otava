@@ -1,5 +1,5 @@
 
-// this file has been automatically generated from 'D:/work/otava/projects/soul/common/token_file.parser' using soul parser generator ospg version 0.3.1
+// this file has been automatically generated from 'D:/work/otava/projects/soul/common/token_file.parser' using soul parser generator ospg version 0.3.4
 
 module soul.common.token.file.parser;
 
@@ -16,6 +16,7 @@ import soul.common.common.parser;
 import soul.common.token.parser;
 import soul.lex.slg;
 import soul.lex.spg;
+import soul.lex.lexers;
 
 namespace soul::common::token::file::parser {
 

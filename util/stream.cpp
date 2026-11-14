@@ -68,7 +68,7 @@ void Stream::CopyTo(Stream& destination, std::int64_t bufferSize)
     }
 }
 
-void Stream::SetPosition(std::int64_t position_) 
+void Stream::SetPosition(std::int64_t position_)
 {
     if (position != position_)
     {

@@ -1,5 +1,5 @@
 
-// this file has been automatically generated from 'D:/work/otava/projects/soul/cpp/declaration.parser' using soul parser generator ospg version 0.3.1
+// this file has been automatically generated from 'D:/work/otava/projects/soul/cpp/declaration.parser' using soul parser generator ospg version 0.3.4
 
 module soul.cpp.declaration.parser;
 
@@ -17,6 +17,7 @@ import soul.cpp.identifier.parser;
 import soul.cpp.declarator.parser;
 import soul.lex.slg;
 import soul.lex.spg;
+import soul.lex.lexers;
 
 namespace soul::cpp::declaration::parser {
 

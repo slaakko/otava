@@ -1,0 +1,5 @@
+otava::lexer::MakeLexer(const char32_t*, const char32_t*, const std::string&)
+otava::build::BuildSequentially(otava::build::Project*, const std::string&, int, const std::string&, otava::build::BuildFlags, std::basic_ostream<char>*)
+otava::build::Project::LoadModules(otava::symbols::ModuleMapper&, const std::string&, int, const std::set<std::basic_string<char>, std::less<std::basic_string<char>>>&, otava::symbols::Context*)
+otava::build::project_lexer::MakeLexer(const char32_t*, const char32_t*, const std::string&)
+otava::build::Build(soul::lexer::FileMap&, otava::build::Project*, const std::string&, int, const std::string&, otava::build::BuildFlags, std::set<otava::build::Project*, otava::build::ProjectLess>&, std::basic_ostream<char>*)

@@ -1,3 +1,8 @@
+// =================================
+// Copyright (c) 2026 Seppo Laakko
+// Distributed under the MIT license
+// =================================
+
 export module util.file_mapping;
 
 import std;
@@ -16,8 +21,8 @@ private:
     std::string fileName;
     void* fileHandle;
     void* fileMappingHandle;
-    std::uint8_t* start;
+    const std::uint8_t* start;
     std::uint32_t length;
 };
 
-} // util
+} // namespace util

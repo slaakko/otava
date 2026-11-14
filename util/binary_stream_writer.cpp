@@ -229,9 +229,9 @@ void BinaryStreamWriter::Write(const uuid& id)
     }
 }
 
-void BinaryStreamWriter::WriteTime(time_t x)
+void BinaryStreamWriter::WriteTime(std::time_t x)
 {
-    Write(static_cast<std::int64_t>(x));
+    Write(x);
 }
 
 } // namespace util

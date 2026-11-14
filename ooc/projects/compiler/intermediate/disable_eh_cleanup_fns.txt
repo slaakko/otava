@@ -1,0 +1,3 @@
+otava::intermediate::Function::RemoveEntryAndExitBlocks()
+otava::intermediate::CodeGenerator::Visit(otava::intermediate::Function&)
+otava::intermediate::GenerateCode(otava::intermediate::IntermediateContext&, otava::intermediate::CodeGenerator&, bool)

@@ -1,0 +1,3 @@
+soul::lexer::Lexer<soul::lex::slg::SlgLexer<char32_t>, char32_t>::NextToken()
+soul::lexer::Lexer<soul::lex::spg::SpgLexer<char32_t>, char32_t>::NextToken()
+soul::lexer::Lexer<soul::lex::re::RegExLexer<char32_t>, char32_t>::NextToken()

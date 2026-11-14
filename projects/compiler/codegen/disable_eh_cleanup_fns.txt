@@ -1,0 +1,4 @@
+otava::codegen::CodeGenerator::GenerateGlobalInitializationFunction()
+otava::codegen::CodeGenerator::Visit(otava::symbols::BoundCompileUnitNode&)
+otava::intermediate::CodeGenerator::Visit(otava::intermediate::Function&)
+otava::codegen::GenerateCode(otava::symbols::Context&, const std::string&, int, bool, std::basic_string<char>&, int&, bool, const std::vector<std::basic_string<char>>&, const std::set<std::basic_string<char>, std::less<std::basic_string<char>>>&)

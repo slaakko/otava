@@ -9,6 +9,7 @@ export module otava.parser.literal;
 [implementation]import otava.ast;
 [implementation]import otava.token;
 [implementation]import otava.lexer;
+[implementation]import otava.lex;
 [implementation]import otava.parser.token;
 
 parser LiteralParser

@@ -1,0 +1,2 @@
+::__main_wrapper__(int, const char**)
+::Action(int, const char**)

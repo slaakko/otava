@@ -1,3 +1,8 @@
+// =================================
+// Copyright (c) 2026 Seppo Laakko
+// Distributed under the MIT license
+// =================================
+
 export module util.buffered_stream;
 
 import std;
@@ -30,3 +35,4 @@ private:
 };
 
 } // namespace util
+

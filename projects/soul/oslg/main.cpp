@@ -8,7 +8,7 @@ import soul.lexer.file_map;
 
 std::string Version()
 {
-    return "0.3.3";
+    return "0.3.4";
 }
 
 void PrintHelp()

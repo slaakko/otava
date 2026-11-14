@@ -247,4 +247,26 @@ otava::intermediate::Value* Emitter::EmitClassPtrConversion(otava::intermediate:
     }
 }
 
+void Emitter::CheckVFnNull(otava::intermediate::Value* fn, otava::intermediate::Type* fnType, otava::intermediate::Value* msg)
+{
+    otava::intermediate::Value* null = EmitNull(fnType);
+    otava::intermediate::Value* isNull = EmitEqual(fn, null);
+    otava::intermediate::BasicBlock* next = CreateBasicBlock();
+    otava::intermediate::BasicBlock* isNullTrueBlock = CreateBasicBlock();
+    otava::intermediate::BasicBlock* isNullFalseBlock = CreateBasicBlock();
+    EmitBranch(isNull, isNullTrueBlock, isNullFalseBlock);
+    SetCurrentBasicBlock(isNullTrueBlock);
+    std::vector<otava::intermediate::Value*> args;
+    args.push_back(msg);
+    std::vector<otava::intermediate::Type*> argumentTypes;
+    argumentTypes.push_back(MakePtrType(GetByteType()));
+    otava::intermediate::Type* ortExitWithMsgType = MakeFunctionType(GetVoidType(), argumentTypes);
+    otava::intermediate::Function* exitWithMsgFn = GetOrInsertFunction("ort_exit_with_msg", static_cast<otava::intermediate::FunctionType*>(ortExitWithMsgType));
+    EmitCall(exitWithMsgFn, args);
+    EmitJump(next);
+    SetCurrentBasicBlock(isNullFalseBlock);
+    EmitJump(next);
+    SetCurrentBasicBlock(next);
+}
+
 } // namespace otava::symbols

@@ -384,7 +384,7 @@ void MakeMasterNfa(soul::ast::re::LexerContext& lexerContext)
         start->AddEdge(soul::ast::re::NfaEdge(lexerContext.MakeEpsilon(), ruleNfa->Start()));
     }
 }
- 
+
 void MakeDfa(soul::ast::re::LexerContext& lexerContext)
 {
     soul::ast::re::Nfa* masterNfa = lexerContext.GetNfa(lexerContext.MasterNfaIndex());
@@ -756,7 +756,7 @@ void WriteLexer(soul::ast::re::LexerContext& lexerContext, soul::ast::slg::SlgFi
     interfaceFormatter.WriteLine("soul::lexer::ClassMap<Char>* GetClassMap(const std::string& moduleFileName, util::ResourceFlags resourceFlags)");
     interfaceFormatter.WriteLine("{");
     interfaceFormatter.IncIndent();
-    interfaceFormatter.WriteLine("static std::unique_ptr<soul::lexer::ClassMap<Char>> classmap(soul::lexer::MakeClassMap<Char>(moduleFileName, \"" + 
+    interfaceFormatter.WriteLine("static std::unique_ptr<soul::lexer::ClassMap<Char>> classmap(soul::lexer::MakeClassMap<Char>(moduleFileName, \"" +
         resourceName + "\", resourceFlags));");
     interfaceFormatter.WriteLine("return classmap.get();");
     interfaceFormatter.DecIndent();
@@ -985,34 +985,34 @@ void GenerateLexer(soul::ast::slg::SlgFile* slgFile, soul::ast::slg::LexerFile* 
         {
             switch (collection->Kind())
             {
-                case soul::ast::common::CollectionKind::tokenCollection:
+            case soul::ast::common::CollectionKind::tokenCollection:
+            {
+                soul::ast::common::TokenCollection* tokenCollection = static_cast<soul::ast::common::TokenCollection*>(collection);
+                for (const auto& token : tokenCollection->GetTokens())
                 {
-                    soul::ast::common::TokenCollection* tokenCollection = static_cast<soul::ast::common::TokenCollection*>(collection);
-                    for (const auto& token : tokenCollection->GetTokens())
-                    {
-                        tokens.AddToken(token.get());
-                        lexerFile->GetTokenMap()->AddToken(token.get());
-                    }
-                    break;
+                    tokens.AddToken(token.get());
+                    lexerFile->GetTokenMap()->AddToken(token.get());
                 }
-                case soul::ast::common::CollectionKind::keywordCollection:
+                break;
+            }
+            case soul::ast::common::CollectionKind::keywordCollection:
+            {
+                soul::ast::slg::KeywordCollection* keywordCollection = static_cast<soul::ast::slg::KeywordCollection*>(collection);
+                for (const auto& keyword : keywordCollection->GetKeywords())
                 {
-                    soul::ast::slg::KeywordCollection* keywordCollection = static_cast<soul::ast::slg::KeywordCollection*>(collection);
-                    for (const auto& keyword : keywordCollection->GetKeywords())
-                    {
-                        keywords.AddKeyword(keyword.get());
-                    }
-                    break;
+                    keywords.AddKeyword(keyword.get());
                 }
-                case soul::ast::common::CollectionKind::expressionCollection:
+                break;
+            }
+            case soul::ast::common::CollectionKind::expressionCollection:
+            {
+                soul::ast::slg::ExpressionCollection* expressionCollection = static_cast<soul::ast::slg::ExpressionCollection*>(collection);
+                for (const auto& expression : expressionCollection->GetExpressions())
                 {
-                    soul::ast::slg::ExpressionCollection* expressionCollection = static_cast<soul::ast::slg::ExpressionCollection*>(collection);
-                    for (const auto& expression : expressionCollection->GetExpressions())
-                    {
-                        expressions.AddExpression(expression.get());
-                    }
-                    break;
+                    expressions.AddExpression(expression.get());
                 }
+                break;
+            }
             }
         }
     }
@@ -1043,52 +1043,52 @@ void GenerateLexer(soul::ast::slg::SlgFile* slgFile, bool verbose, soul::lexer::
     {
         switch (declaration->Kind())
         {
-            case soul::ast::slg::SlgFileDeclarationKind::tokenFileDeclaration:
+        case soul::ast::slg::SlgFileDeclarationKind::tokenFileDeclaration:
+        {
+            soul::ast::slg::TokenFileDeclaration* tokenFileDeclaration = static_cast<soul::ast::slg::TokenFileDeclaration*>(declaration.get());
+            std::string tokenFilePath = util::GetFullPath(util::Path::Combine(dir, tokenFileDeclaration->FilePath()));
+            if (verbose)
             {
-                soul::ast::slg::TokenFileDeclaration* tokenFileDeclaration = static_cast<soul::ast::slg::TokenFileDeclaration*>(declaration.get());
-                std::string tokenFilePath = util::GetFullPath(util::Path::Combine(dir, tokenFileDeclaration->FilePath()));
-                if (verbose)
-                {
-                    std::cout << "> " << tokenFilePath << "\n";
-                }
-                std::unique_ptr<soul::ast::common::TokenFile> tokenFile = ParseTokenFile(tokenFilePath, tokenFileDeclaration->External(), fileMap);
-                GenerateTokenModule(tokenFile.get(), verbose);
-                slgFile->AddTokenFile(tokenFile.release());
-                break;
+                std::cout << "> " << tokenFilePath << "\n";
             }
-            case soul::ast::slg::SlgFileDeclarationKind::keywordFileDeclaration:
+            std::unique_ptr<soul::ast::common::TokenFile> tokenFile = ParseTokenFile(tokenFilePath, tokenFileDeclaration->External(), fileMap);
+            GenerateTokenModule(tokenFile.get(), verbose);
+            slgFile->AddTokenFile(tokenFile.release());
+            break;
+        }
+        case soul::ast::slg::SlgFileDeclarationKind::keywordFileDeclaration:
+        {
+            std::string keywordFilePath = util::GetFullPath(util::Path::Combine(dir, declaration->FilePath()));
+            if (verbose)
             {
-                std::string keywordFilePath = util::GetFullPath(util::Path::Combine(dir, declaration->FilePath()));
-                if (verbose)
-                {
-                    std::cout << "> " << keywordFilePath << "\n";
-                }
-                std::unique_ptr<soul::ast::slg::KeywordFile> keywordFile = ParseKeywordFile(keywordFilePath, fileMap);
-                slgFile->AddKeywordFile(keywordFile.release());
-                break;
+                std::cout << "> " << keywordFilePath << "\n";
             }
-            case soul::ast::slg::SlgFileDeclarationKind::expressionFileDeclaration:
+            std::unique_ptr<soul::ast::slg::KeywordFile> keywordFile = ParseKeywordFile(keywordFilePath, fileMap);
+            slgFile->AddKeywordFile(keywordFile.release());
+            break;
+        }
+        case soul::ast::slg::SlgFileDeclarationKind::expressionFileDeclaration:
+        {
+            std::string expressionFilePath = util::GetFullPath(util::Path::Combine(dir, declaration->FilePath()));
+            if (verbose)
             {
-                std::string expressionFilePath = util::GetFullPath(util::Path::Combine(dir, declaration->FilePath()));
-                if (verbose)
-                {
-                    std::cout << "> " << expressionFilePath << "\n";
-                }
-                std::unique_ptr<soul::ast::slg::ExpressionFile> expressionFile = ParseExpressionFile(expressionFilePath, fileMap);
-                slgFile->AddExpressionFile(expressionFile.release());
-                break;
+                std::cout << "> " << expressionFilePath << "\n";
             }
-            case soul::ast::slg::SlgFileDeclarationKind::lexerFileDeclararation:
+            std::unique_ptr<soul::ast::slg::ExpressionFile> expressionFile = ParseExpressionFile(expressionFilePath, fileMap);
+            slgFile->AddExpressionFile(expressionFile.release());
+            break;
+        }
+        case soul::ast::slg::SlgFileDeclarationKind::lexerFileDeclararation:
+        {
+            std::string lexerFilePath = util::GetFullPath(util::Path::Combine(dir, declaration->FilePath()));
+            if (verbose)
             {
-                std::string lexerFilePath = util::GetFullPath(util::Path::Combine(dir, declaration->FilePath()));
-                if (verbose)
-                {
-                    std::cout << "> " << lexerFilePath << "\n";
-                }
-                std::unique_ptr<soul::ast::slg::LexerFile> lexerFile = ParseLexerFile(lexerFilePath, fileMap);
-                slgFile->AddLexerFile(lexerFile.release());
-                break;
+                std::cout << "> " << lexerFilePath << "\n";
             }
+            std::unique_ptr<soul::ast::slg::LexerFile> lexerFile = ParseLexerFile(lexerFilePath, fileMap);
+            slgFile->AddLexerFile(lexerFile.release());
+            break;
+        }
         }
     }
     for (const auto& lexerFile : slgFile->LexerFiles())

@@ -1,5 +1,5 @@
 
-// this file has been automatically generated from 'D:/work/otava/ooc/projects/compiler/parser/attribute.parser' using soul parser generator ospg version 0.3.3
+// this file has been automatically generated from 'D:/work/otava/ooc/projects/compiler/parser/attribute.parser' using soul parser generator ospg version 0.3.4
 
 module otava.parser.attribute;
 
@@ -10,6 +10,7 @@ import soul.ast.source_pos;
 import soul.ast.span;
 import otava.token;
 import otava.lexer;
+import otava.lex;
 import otava.parser.expression;
 import otava.parser.identifier;
 import otava.parser.punctuation;

@@ -217,7 +217,7 @@ std::int64_t FileStream::Tell()
     return result;
 }
 
-std::uint64_t FileStream::Size() const
+std::int64_t FileStream::Size() const
 {
     return ort_file_size(filePath.c_str());
 }

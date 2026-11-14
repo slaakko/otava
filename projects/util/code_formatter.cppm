@@ -1,3 +1,8 @@
+// =================================
+// Copyright (c) 2026 Seppo Laakko
+// Distributed under the MIT license
+// =================================
+
 export module util.code_formatter;
 
 import std;

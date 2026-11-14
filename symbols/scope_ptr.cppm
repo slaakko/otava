@@ -57,4 +57,13 @@ private:
     Context* context;
 };
 
+class FnNsScopePtr
+{
+public:    
+    inline FnNsScopePtr(Scope* fnNsScope, Context* context_) : context(context_) { context->PushFnNsScope(fnNsScope); }
+    inline ~FnNsScopePtr() { context->PopFnNsScope(); }
+private:
+    Context* context;
+};
+
 } // namespace otava::symbols

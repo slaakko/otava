@@ -1,8 +1,13 @@
+// =================================
+// Copyright (c) 2026 Seppo Laakko
+// Distributed under the MIT license
+// =================================
+
 module util.memory_reader;
 
 namespace util {
 
-MemoryReader::MemoryReader(const std::uint8_t* ptr_, std::int64_t count_) noexcept : ptr(ptr_), pos(ptr), count(count_)
+MemoryReader::MemoryReader(const std::uint8_t* ptr_, int32_t count_) noexcept : ptr(ptr_), pos(ptr), count(count_), startOffset(0)
 {
 }
 
@@ -16,7 +21,7 @@ std::uint8_t MemoryReader::ReadByte()
 {
     if (pos - ptr >= count)
     {
-        throw std::runtime_error("memory reader: unexpected end of data");
+        throw std::runtime_error("memory reader: unexpected end of data:" + std::to_string(count - StartOffset()));
     }
     return *pos++;
 }

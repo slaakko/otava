@@ -169,7 +169,7 @@ Exception MakeException(const std::string& message, const soul::ast::FullSpan& f
 
 void PrintWarning(const Exception& ex, Context* context)
 {
-    if (!context->GetFlag(ContextFlags::noWarnings))
+    if (context->GetFlag(ContextFlags::warnings))
     {
         std::cout << ex.what() << std::endl;
     }

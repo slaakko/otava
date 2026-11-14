@@ -12,6 +12,7 @@ export module soul.slg.lexer.file.parser;
 [implementation]import soul.cpp.declarator.parser;
 [implementation]import soul.ast.cpp;
 [implementation]import soul.lex.slg;
+[implementation]import soul.lex.lexers;
 
 parser LexerFileParser
 {

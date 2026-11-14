@@ -99,6 +99,9 @@ public:
     void SetIrId(const std::string& groupFullName, otava::symbols::Cardinality arity, otava::symbols::SymbolId irId) override;
     void SaveIrIdMap(const std::string& irIdMapFilePath);
     void LoadIrIdMap(const std::string& irIdMapFilePath);
+    void LoadDisableEhCleanupFns();
+    void MakeSkipInvokeCheckingSet();
+    inline std::unordered_set<std::string>* GetSkipInvokeCheckingSet() noexcept { return &skipInvokeCheckingSet; }
 private:
     soul::lexer::FileMap* fileMap;
     std::string filePath;
@@ -125,6 +128,10 @@ private:
     otava::symbols::TraceInfo traceInfo;
     otava::symbols::ProjectId projectId;
     std::map<std::pair<std::string, otava::symbols::Cardinality>, otava::symbols::SymbolId> irIdMap;
+    std::string disableEhCleanupFnsFilePath;
+    std::vector<std::string> disableEhCleanupFns;
+    bool disableEhCleanupFnsRead;
+    std::unordered_set<std::string> skipInvokeCheckingSet;
 };
 
 } // namespace otava::build

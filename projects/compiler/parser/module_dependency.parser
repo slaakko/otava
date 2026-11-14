@@ -13,6 +13,7 @@ export module otava.parser.module_dependency;
 [implementation]import soul.ast.span;
 [implementation]import otava.token;
 [implementation]import otava.lexer;
+[implementation]import otava.lex;
 [implementation]import otava.parser.modules;
 [implementation]import otava.parser.punctuation;
 

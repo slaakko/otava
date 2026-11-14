@@ -1,3 +1,8 @@
+// =================================
+// Copyright (c) 2026 Seppo Laakko
+// Distributed under the MIT license
+// =================================
+
 export module util.memory_stream;
 
 import std;
@@ -17,7 +22,7 @@ public:
     void Seek(std::int64_t pos, Origin origin) override;
     std::int64_t Tell() override;
     inline std::uint8_t* Data() noexcept { return data; }
-    inline std::int64_t Size() const noexcept { return size; }
+    std::int64_t Size() const override { return size; }
     inline std::int64_t ReadPos() const noexcept { return readPos; }
     inline const std::vector<std::uint8_t>& Content() const noexcept { return content; }
     void SetFromContent();

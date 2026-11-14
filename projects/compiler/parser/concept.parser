@@ -10,6 +10,7 @@ export module otava.parser.concepts;
 [implementation]import soul.ast.span;
 [implementation]import otava.token;
 [implementation]import otava.lexer;
+[implementation]import otava.lex;
 [implementation]import otava.symbols.concepts;
 [implementation]import otava.parser.type;
 [implementation]import otava.parser.expression;

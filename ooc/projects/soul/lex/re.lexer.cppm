@@ -1,4 +1,4 @@
-// this file has been automatically generated from 'D:/work/otava/ooc/projects/soul/lex/re.lexer' using soul lexer generator oslg version 0.3.1
+// this file has been automatically generated from 'D:/work/otava/ooc/projects/soul/lex/re.lexer' using soul lexer generator oslg version 0.3.4
 
 export module soul.lex.re;
 
@@ -14,8 +14,6 @@ import soul.ast.common;
 import util.binary_resource_ptr;
 import util.system;
 import util.path;
-import util.text_util;
-import util.unicode;
 import soul.cpp.token;
 import soul.cpp.op.token;
 import soul.punctuation.token;
@@ -41,11 +39,6 @@ struct RegExLexer
     {
         soul::lexer::ClassMap<Char>* classmap = lexer.GetClassMap();
         std::int32_t cls = classmap->GetClass(chr);
-        #ifdef DEBUG_LEXER
-        std::cout << "CHAR=" << util::ToUtf8(util::CharStr(chr)) << "\n";
-        std::cout << "CLASS=" << cls << "\n";
-        std::cout << "STATE=" << state << "\n";
-        #endif
         switch (state)
         {
             case 0:

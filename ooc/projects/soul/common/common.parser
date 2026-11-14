@@ -7,6 +7,7 @@ export module soul.common.common.parser;
 [implementation]import soul.tool.token;
 [implementation]import soul.lex.slg;
 [implementation]import soul.lex.spg;
+[implementation]import soul.lex.lexers;
 [implementation]import soul.common.token.parser;
 
 parser CommonParser

@@ -1,9 +1,14 @@
+// =================================
+// Copyright (c) 2026 Seppo Laakko
+// Distributed under the MIT license
+// =================================
+
 module util.binary_stream_writer;
 
 import util.unicode;
 
 namespace util {
-     
+
 BinaryStreamWriter::BinaryStreamWriter(Stream& stream_) noexcept : stream(stream_)
 {
 }

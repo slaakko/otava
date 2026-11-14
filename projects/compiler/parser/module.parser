@@ -10,6 +10,7 @@ export module otava.parser.modules;
 [implementation]import otava.ast;
 [implementation]import otava.token;
 [implementation]import otava.lexer;
+[implementation]import otava.lex;
 [implementation]import otava.parser.attribute;
 [implementation]import otava.parser.classes;
 [implementation]import otava.parser.declaration;

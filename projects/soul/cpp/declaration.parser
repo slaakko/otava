@@ -11,6 +11,7 @@ export module soul.cpp.declaration.parser;
 [implementation]import soul.cpp.declarator.parser;
 [implementation]import soul.lex.slg;
 [implementation]import soul.lex.spg;
+[implementation]import soul.lex.lexers;
 
 parser DeclarationParser
 {

@@ -32,11 +32,14 @@ public:
     util::uuid ReadUuid();
     std::uint32_t ReadULEB128UInt();
     inline std::uint32_t CurrentOffset() const noexcept { return static_cast<std::uint32_t>(pos - ptr); }
+    inline void SetStartOffset(std::uint32_t startOffset_) noexcept { startOffset = startOffset_; }
+    inline std::uint32_t StartOffset() const noexcept { return startOffset; }
     inline void Skip(std::uint32_t amount) noexcept { pos += amount; }
 private:
     const std::uint8_t* ptr;
     const std::uint8_t* pos;
-    std::uint32_t count;
+    std::int32_t count;
+    std::uint32_t startOffset;
 };
 
 } // namespace util

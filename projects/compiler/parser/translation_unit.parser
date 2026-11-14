@@ -11,6 +11,7 @@ export module otava.parser.translation_unit;
 [implementation]import soul.ast.lexer_pos_pair;
 [implementation]import otava.token;
 [implementation]import otava.lexer;
+[implementation]import otava.lex;
 [implementation]import otava.parser.declaration;
 [implementation]import otava.parser.modules;
 

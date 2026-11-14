@@ -847,3 +847,9 @@ void ort_write_profile(const char* dir)
 {
     ort::profile::write_profile(dir);
 }
+
+void ort_exit_with_msg(const char* msg)
+{
+    std::cerr << msg << "\n";
+    std::exit(1);
+}

@@ -142,9 +142,8 @@ public:
     void MapFunction(FunctionSymbol* function);
     void UnmapFunction(FunctionSymbol* function);
     void SetMemFnDefSymbol(FunctionDefinitionSymbol* memFnDefSymbol, Context* context);
-    FunctionDefinitionSymbol* GetMemFnDefSymbol(int32_t defIndex) const noexcept;
     void ResetMemFnDefSymbol(FunctionDefinitionSymbol* memFnDefSymbol);
-    inline const std::map<std::int32_t, FunctionDefinitionSymbol*>& MemFnDefSymbolMap() const noexcept { return memFnDefSymbolMap; }
+    const std::map<std::int32_t, FunctionDefinitionSymbol*>& MemFnDefSymbolMap(Context* context) const;
     otava::intermediate::Type* IrType(Emitter& emitter, const soul::ast::FullSpan& fullSpan, Context* context) override;
     std::string IrName(Context* context) const override;
     void ComputeVTabName(Context* context);
@@ -217,7 +216,9 @@ private:
     mutable std::map<std::int32_t, FunctionSymbol*> functionIndexMap;
     mutable bool functionIndexMapResolved;
     std::map<std::int32_t, SymbolId> functionIndexSymbolIdMap;
-    std::map<std::int32_t, FunctionDefinitionSymbol*> memFnDefSymbolMap;
+    mutable std::map<std::int32_t, FunctionDefinitionSymbol*> memFnDefSymbolMap;
+    mutable bool memFnDefSymbolIdMapResolved;
+    std::map<std::int32_t, SymbolId> memFnDefSymbolIdMap;
     StringOffset vtabNameOffset;
     mutable TypeSymbol* specialization;
     SymbolId specializationId;

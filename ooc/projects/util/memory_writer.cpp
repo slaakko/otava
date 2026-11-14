@@ -1,3 +1,8 @@
+// =================================
+// Copyright (c) 2026 Seppo Laakko
+// Distributed under the MIT license
+// =================================
+
 module util.memory_writer;
 
 namespace util {
@@ -78,6 +83,17 @@ void MemoryWriter::Write(std::uint64_t x)
 void MemoryWriter::Write(std::int64_t x)
 {
     Write(static_cast<std::uint64_t>(x));
+}
+
+void MemoryWriter::Write(double x)
+{
+    std::uint64_t* u = reinterpret_cast<std::uint64_t*>(&x);
+    Write(*u);
+}
+
+void MemoryWriter::Write(char32_t x)
+{
+    Write(static_cast<std::uint32_t>(x));
 }
 
 void MemoryWriter::Write(const DateTime& dt)

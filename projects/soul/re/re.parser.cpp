@@ -1,5 +1,5 @@
 
-// this file has been automatically generated from 'D:/work/otava/projects/soul/re/re.parser' using soul parser generator ospg version 0.3.1
+// this file has been automatically generated from 'D:/work/otava/projects/soul/re/re.parser' using soul parser generator ospg version 0.3.4
 
 module soul.re.parser;
 
@@ -13,6 +13,7 @@ import soul.cpp.op.token;
 import soul.punctuation.token;
 import soul.tool.token;
 import soul.lex.re;
+import soul.lex.lexers;
 import soul.re.token.parser;
 
 namespace soul::re::parser {

@@ -7,6 +7,7 @@ export module soul.slg.slg.file.parser;
 [implementation]import soul.tool.token;
 [implementation]import soul.common.common.parser;
 [implementation]import soul.lex.slg;
+[implementation]import soul.lex.lexers;
 
 parser SlgFileParser
 {

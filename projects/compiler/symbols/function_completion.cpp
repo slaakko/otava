@@ -103,7 +103,7 @@ FunctionSymbol* CompleteIncompleteFunction(FunctionSymbol* fn, const soul::ast::
     }
     else
     {
-        if (!context->GetFlag(ContextFlags::noWarnings))
+        if (context->GetFlag(ContextFlags::warnings))
         {
             std::cout << "warning: function '" << fn->FullName(context) + "' not completed because node not found" << "\n";
         }

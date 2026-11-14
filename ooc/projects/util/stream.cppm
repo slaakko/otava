@@ -1,3 +1,8 @@
+// =================================
+// Copyright (c) 2026 Seppo Laakko
+// Distributed under the MIT license
+// =================================
+
 export module util.stream;
 
 import std;
@@ -23,6 +28,7 @@ public:
     virtual void Flush();
     virtual void Seek(std::int64_t pos, Origin origin);
     virtual std::int64_t Tell();
+    virtual std::int64_t Size() const { return -1; }
     void CopyTo(Stream& destination);
     void CopyTo(Stream& destination, std::int64_t bufferSize);
     inline std::int64_t Position() const noexcept { return position; }

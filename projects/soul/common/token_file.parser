@@ -9,6 +9,7 @@ export module soul.common.token.file.parser;
 [implementation]import soul.common.token.parser;
 [implementation]import soul.lex.slg;
 [implementation]import soul.lex.spg;
+[implementation]import soul.lex.lexers;
 
 parser TokenFileParser
 {

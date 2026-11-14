@@ -1,5 +1,5 @@
 
-// this file has been automatically generated from 'D:/work/otava/ooc/projects/soul/oospg/parser_file.parser' using soul parser generator ospg version 0.3.1
+// this file has been automatically generated from 'D:/work/otava/ooc/projects/soul/oospg/parser_file.parser' using soul parser generator ospg version 0.3.4
 
 module soul.spg.parser.file.parser;
 
@@ -19,6 +19,7 @@ import soul.cpp.declarator.parser;
 import soul.cpp.statement.parser;
 import soul.cpp.expression.parser;
 import soul.lex.spg;
+import soul.lex.lexers;
 import soul.ast.cpp;
 import soul.spg.parsing_util;
 import soul.common.token.parser;

@@ -78,7 +78,7 @@ enum class ContextFlags : std::uint64_t
     lookupOnlyFromMemberScope = static_cast<std::uint64_t>(1) << 47,
     setParentBlockIds = static_cast<std::uint64_t>(1) << 48,
     matchClassTemplateSpecializationConversion = static_cast<std::uint64_t>(1) << 49,
-    noWarnings = static_cast<std::uint64_t>(1) << 50,
+    warnings = static_cast<std::uint64_t>(1) << 50,
     debug = static_cast<std::uint64_t>(1) << 51,
     debugMemory = static_cast<std::uint64_t>(1) << 52,
     acquireTemporaryDestructorCalls = static_cast<std::uint64_t>(1) << 53,
@@ -92,7 +92,7 @@ enum class ContextFlags : std::uint64_t
     dontSearchOperationRepository = static_cast<std::uint64_t>(1) << 61,
     setValue = static_cast<std::uint64_t>(1) << 62,
     makeFinalLayout = static_cast<std::uint64_t>(1) << 63,
-    sticky = noWarnings | expected
+    sticky = warnings | expected
 };
 
 #ifdef OTAVA
@@ -181,6 +181,7 @@ public:
     SymbolIndexMap* GetSymbolIndexMap() const noexcept;
     inline SymbolId GetNextSymbolId(SymbolKind symbolKind) 
     { 
+        compileUnitModule->GetSymbolCounts().IncCount(symbolKind);
         return MakeSymbolId(currentProject->GetProjectId(), symbolKind, GetSymbolIndexMap()->GetNextIndex(symbolKind));
     }
     inline soul::lexer::FileMap* GetFileMap() const noexcept { return fileMap; }
@@ -224,6 +225,9 @@ public:
     inline int ParentBlockId() const noexcept { return parentBlockId; }
     void PushParentBlockId(int blockId);
     void PopParentBlockId();
+    inline FunctionDefinitionSymbol* CallerFn() const noexcept { return callerFn; }
+    void PushCallerFn(FunctionDefinitionSymbol* callerFn_);
+    void PopCallerFn();
     bool IsConstructorNameNode(otava::ast::Node* node) const;
     SymbolsProject* CurrentProject() const noexcept { return currentProject; }
     void SetCurrentProject(SymbolsProject* project) noexcept { currentProject = project; }
@@ -328,6 +332,9 @@ public:
     void PushScope(Scope* scope_);
     void PopScope();
     Scope* GetScope() const { return scope; }
+    void PushFnNsScope(Scope* fnNsScope_);
+    void PopFnNsScope();
+    inline Scope* FnNsScope() const noexcept { return fnNsScope; }
     void PushTemplateModule(Module* templateModule_);
     void PopTemplateModule();
     inline Module* GetTemplateModule() const noexcept { return templateModule; }
@@ -352,11 +359,17 @@ public:
     inline void SetHasUnresolvedForwardDeclaration() noexcept { hasUnresolvedForwardDeclaration = true; }
     inline void ResetHasUnresolvedForwardDeclaration() { hasUnresolvedForwardDeclaration = false; }
     inline bool HasUnresolvedForwardDeclaration() const noexcept { return hasUnresolvedForwardDeclaration; }
-    void SetSkipInvokeChecking(FunctionDefinitionSymbol* fn);
+    void SetSkipInvokeChecking(FunctionDefinitionSymbol* fn, const std::string& fname);
     inline void SetTemporaryAction(TemporaryAction action) noexcept { temporaryAction = action; }
     inline TemporaryAction GetTemporaryAction() const noexcept { return temporaryAction; }
     inline bool Evaluating() const noexcept { return evaluating; }
     inline void SetEvaluating(bool evaluating_) noexcept { evaluating = evaluating_; }
+    inline bool Binding() const noexcept { return binding; }
+    inline void SetBinding(bool binding_) noexcept { binding = binding_; }
+    inline int GetCompoundLevel() const noexcept { return compoundLevel; }
+    inline void SetCompoundLevel(int level) { compoundLevel = level; }
+    inline void SetSkipInvokeCheckingSet(std::unordered_set<std::string>* skipInvokeCheckingSet_) noexcept { skipInvokeCheckingSet = skipInvokeCheckingSet_; }
+    inline std::unordered_set<std::string>* SkipInvokeCheckingSet() const noexcept { return skipInvokeCheckingSet; }
 private:
     Module* module;
     Module* compileUnitModule;
@@ -387,6 +400,8 @@ private:
     std::stack<FunctionDefinitionSymbol*> parentFnStack;
     int parentBlockId;
     std::stack<int> parentBlockIdStack;
+    FunctionDefinitionSymbol* callerFn;
+    std::stack<FunctionDefinitionSymbol*> callerFnStack;
     int memFunDefSymbolIndex;
     soul::lexer::FileMap* fileMap;
     AliasTypeSymbol* aliasType;
@@ -438,6 +453,8 @@ private:
     std::stack<Scopes> scopesStack;
     Scope* scope;
     std::stack<Scope*> scopeStack;
+    Scope* fnNsScope;
+    std::stack<Scope*> fnNsScopeStack;
     Module* templateModule;
     std::stack<Module*> templateModuleStack;
     Scope* templateScope;
@@ -452,9 +469,11 @@ private:
     bool incompleteClassesCompleted;
     std::vector<Module*> modules;
     bool hasUnresolvedForwardDeclaration;
-    std::vector<std::string> skipInvokeCheckingFNames;
     TemporaryAction temporaryAction;
+    std::unordered_set<std::string>* skipInvokeCheckingSet;
     bool evaluating;
+    bool binding;
+    int compoundLevel;
 };
 
 class FlagSetter
@@ -493,6 +512,7 @@ private:
 class FlagResetter
 {
 public:
+    inline FlagResetter(): context(nullptr) {}
     inline FlagResetter(Context* context_, ContextFlags flags) : context(context_) { context->PushResetFlag(flags); }
     inline ~FlagResetter()
     {
@@ -508,6 +528,15 @@ public:
             context->PopFlags();
             context = nullptr;
         }
+    }
+    inline void Reset(Context* context_, ContextFlags flags)
+    {
+        if (context)
+        {
+            context->PopFlags();
+        }
+        context = context_;
+        context->PushResetFlag(flags);
     }
 private:
     Context* context;
@@ -527,6 +556,48 @@ public:
 private:
     Context* context;
     bool prevEvaluating;
+};
+
+class BindingSetter
+{
+public:
+    BindingSetter(Context* context_) : context(context_), prevBinding(context->Binding())
+    {
+        context->SetBinding(true);
+    }
+    ~BindingSetter()
+    {
+        if (context)
+        {
+            context->SetBinding(prevBinding);
+        }
+    }
+    void Reset()
+    {
+        if (context)
+        {
+            context->SetBinding(prevBinding);
+            context = nullptr;
+        }
+    }
+private:
+    Context* context;
+    bool prevBinding;
+};
+
+class CallerFnSetter
+{
+public:
+    CallerFnSetter(Context* context_, FunctionDefinitionSymbol* callerFn) : context(context_)
+    {
+        context->PushCallerFn(callerFn);
+    }
+    ~CallerFnSetter()
+    {
+        context->PopCallerFn();
+    }
+private:
+    Context* context;
 };
 
 } // namespace otava::symbols

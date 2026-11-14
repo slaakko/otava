@@ -270,6 +270,7 @@ public:
     otava::intermediate::Type* IrType(Emitter& emitter, const soul::ast::FullSpan& fullSpan, otava::symbols::Context* context) override;
     void SetReturnType(TypeSymbol* returnType_, Context* context) override;
     void SetVTabIndex(std::int32_t vtabIndex_) noexcept override;
+    Scope* GetNamespaceScope(Context* context) noexcept;
 private:
     FunctionSymbol* declaration;
     SymbolId declarationId;

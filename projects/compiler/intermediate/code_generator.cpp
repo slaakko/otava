@@ -2787,6 +2787,9 @@ void CodeGenerator::Visit(GlobalVariable& globalVariable)
 
 void CodeGenerator::Visit(Function& function)
 {
+#ifdef DEBUG_INTERMEDIATE_FN
+    std::cout << ">icg>" << function.Name() << "\n";
+#endif
     context->IncTotalFunctions();
     if (!function.IsDefined())
     {
@@ -2823,10 +2826,16 @@ void CodeGenerator::Visit(Function& function)
         assemblyFunction->SetActiveFunctionPart(otava::assembly::FunctionPart::epilogue);
         EmitEpilogue(*this);
     }
+#ifdef DEBUG_INTERMEDIATE_FN
+    std::cout << "<icg>" << function.Name() << "\n";
+#endif
 }
 
 void CodeGenerator::Visit(BasicBlock& basicBlock)
 {
+#ifdef DEBUG_INTERMEDIATE_FN
+    std::cout << ">bb>" << basicBlock.Id() << "\n";
+#endif
     Instruction* inst = basicBlock.FirstInstruction();
     leader = true;
     while (inst)
@@ -2871,6 +2880,9 @@ void CodeGenerator::Visit(BasicBlock& basicBlock)
         }
         inst = inst->Next();
     }
+#ifdef DEBUG_INTERMEDIATE_FN
+    std::cout << "<bb>" << basicBlock.Id() << "\n";
+#endif
 }
 
 void CodeGenerator::Visit(RetInstruction& inst)

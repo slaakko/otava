@@ -44,7 +44,7 @@ Context::Context() :
     totalFunctionsCompiled(0), functionCallsInlined(0), functionsInlined(0), invokes(0), unresolvedInvokes(0), argIndex(0),
     boundFunctionSerial(0), trySerial(0), invokeSerial(0), cleanupSerial(0), resultSerial(0), labelSerial(0), ehReturnFromSerial(0), childControlResultSerial(0),
     conditionVariableSerial(0), streamInitVarSerial(0), instantiationQueue(nullptr), switchCondType(nullptr), declaredInitializerType(nullptr),
-    parentStatementIndex(-1), scope(nullptr), templateModule(nullptr), templateScope(nullptr), inlineModule(nullptr), inlineScope(nullptr),
+    parentStatementIndex(-1), scope(nullptr), fnNsScope(nullptr), templateModule(nullptr), templateScope(nullptr), inlineModule(nullptr), inlineScope(nullptr),
     hasException(false), initializer(nullptr), incompleteClassesCompleted(false), hasUnresolvedForwardDeclaration(false), temporaryAction(TemporaryAction::none),
     evaluating(false), binding(false), compoundLevel(-1), skipInvokeCheckingSet(nullptr)
 {
@@ -580,6 +580,18 @@ void Context::PopScope()
 {
     scope = scopeStack.top();
     scopeStack.pop();
+}
+
+void Context::PushFnNsScope(Scope* fnNsScope_)
+{
+    fnNsScopeStack.push(fnNsScope);
+    fnNsScope = fnNsScope_;
+}
+
+void Context::PopFnNsScope()
+{
+    fnNsScope = fnNsScopeStack.top();
+    fnNsScopeStack.pop();
 }
 
 void Context::PushTemplateModule(Module* templateModule_)

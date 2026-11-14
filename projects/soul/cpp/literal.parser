@@ -8,6 +8,7 @@ export module soul.cpp.literal.parser;
 [implementation]import soul.punctuation.token;
 [implementation]import soul.lex.slg;
 [implementation]import soul.lex.spg;
+[implementation]import soul.lex.lexers;
 
 parser LiteralParser
 {

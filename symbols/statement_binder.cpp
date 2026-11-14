@@ -475,7 +475,7 @@ void StatementBinder::CompleteMemberInitializers(const soul::ast::FullSpan& full
                 if (memberVar->GetType(context)->IsFundamentalTypeSymbol() || memberVar->GetType(context)->IsEnumeratedTypeSymbol() || 
                     memberVar->GetType(context)->IsPointerType())
                 {
-                    if (!context->GetFlag(ContextFlags::noWarnings))
+                    if (context->GetFlag(ContextFlags::warnings))
                     {
                         PrintWarning("member variable '" + memberVar->Name() + "' not initialized", fullSpan, context);
                     }
@@ -2567,6 +2567,7 @@ FunctionDefinitionSymbol* BindFunction(otava::ast::Node* functionDefinitionNode,
     std::cout << ">" << fname << "\n";
 #endif
     functionDefinitionSymbol->SetBound();
+    FnNsScopePtr fnNsScopePtr(functionDefinitionSymbol->GetNamespaceScope(context), context);
     if (context->GetFlag(ContextFlags::debugMemory))
     {
         context->SetFunction(fname);

@@ -958,6 +958,9 @@ void CodeGenerator::Visit(otava::symbols::BoundFunctionNode& node)
         return;
     }
     generatedFunctions.insert(functionDefinitionName);
+#ifdef DEBUG_CODEGEN_FN
+    std::cout << "cg_fn>" << functionDefinition->FullName(&context) << ":" << functionDefinitionName << "\n";
+#endif
     if (functionDefinition->GroupName() == "main")
     {
         mainIrName = functionDefinitionName;

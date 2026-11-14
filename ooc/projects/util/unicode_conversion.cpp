@@ -254,18 +254,17 @@ std::u16string ToUtf16(const std::u32string& utf32Str)
                 std::uint16_t bit = static_cast<std::uint16_t>(static_cast<std::uint32_t>(uprime) & (static_cast<std::uint32_t>(0x1u) << i));
                 w2 = static_cast<char16_t>(static_cast<std::uint16_t>(w2) | bit);
             }
-            std::uint16_t i = 10u;
-            while (i < 20u)
+            for (std::uint16_t i = 10u; i < 20u; ++i)
             {
                 std::uint16_t bit = static_cast<std::uint16_t>((static_cast<std::uint32_t>(uprime) & (static_cast<std::uint32_t>(0x1u) << i)) >> 10u);
                 w1 = static_cast<char16_t>(static_cast<std::uint16_t>(w1) | bit);
-                ++i;
             }
             result.append(1, w1);
             result.append(1, w2);
         }
     }
     return result;
+
 }
 
 std::u16string ToUtf16(const std::string& utf8Str)

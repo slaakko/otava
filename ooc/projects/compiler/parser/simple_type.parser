@@ -9,6 +9,7 @@ export module otava.parser.simple.type;
 [implementation]import otava.ast;
 [implementation]import otava.token;
 [implementation]import otava.lexer;
+[implementation]import otava.lex;
 
 parser SimpleTypeParser
 {

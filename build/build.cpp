@@ -222,9 +222,9 @@ void ScanDependencies(Project* project, std::int32_t fileId, bool implementation
     lexer.SetRuleNameMapPtr(otava::parser::spg::rules::GetRuleNameMapPtr());
     context->SetLexer(&lexer);
     context->SetCurrentProject(project);
-    if (project->HasDefine("NOWARN"))
+    if (project->HasDefine("WARNINIGS"))
     {
-        context->SetFlag(otava::symbols::ContextFlags::noWarnings);
+        context->SetFlag(otava::symbols::ContextFlags::warnings);
     }
     using LexerType = decltype(lexer);
     std::unique_ptr<otava::ast::Node> node = otava::parser::module_dependency::ModuleDependencyParser<LexerType>::Parse(lexer, context);
@@ -282,242 +282,10 @@ void WriteFnFilePathsFile(Project* project, const std::string& config, int optLe
     fnFilePathsFile << fnsFilePath << "\n";
 }
 
-std::unordered_set<std::string> SkipInvokeSettingSet()
-{
-    std::unordered_set<std::string> skipInvokeCheckingFNames;
-    skipInvokeCheckingFNames.insert("otava::lexer::MakeLexer(const char32_t*, const char32_t*, const std::string&)");
-    skipInvokeCheckingFNames.insert("otava::parser::function::FunctionParser<soul::lexer::Lexer<otava::lexer::OtavaLexer<char32_t>, char32_t>>::FunctionDefinition(soul::lexer::Lexer<otava::lexer::OtavaLexer<char32_t>, char32_t>&, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::codegen::CodeGenerator::GenerateGlobalInitializationFunction()");
-    skipInvokeCheckingFNames.insert("otava::build::BuildSequentially(otava::build::Project*, const std::string&, int, const std::string&, otava::build::BuildFlags, std::basic_ostream<char>*)");
-    skipInvokeCheckingFNames.insert("otava::build::Project::LoadModules(otava::symbols::ModuleMapper&, const std::string&, int, const std::set<std::basic_string<char>, std::less<std::basic_string<char>>>&, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("util::CharacterInfoPage::CharacterInfoPage()");
-    skipInvokeCheckingFNames.insert("util::ExtendedCharacterInfoPage::ExtendedCharacterInfoPage()");
-    skipInvokeCheckingFNames.insert("::__main_wrapper__(int, const char**)");
-    skipInvokeCheckingFNames.insert("otava::assembly::AssemblyContext::MakeIntegerLiteral(long long int, int)");
-    skipInvokeCheckingFNames.insert("otava::assembly::AssemblyContext::MakeFloatLiteralSymbol(float)");
-    skipInvokeCheckingFNames.insert("otava::assembly::AssemblyContext::MakeDoubleLiteralSymbol(double)");
-    skipInvokeCheckingFNames.insert("otava::assembly::AssemblyContext::MakeSymbol(const std::string&)");
-    skipInvokeCheckingFNames.insert("otava::assembly::AssemblyContext::MakeMacro(const std::string&)");
-    skipInvokeCheckingFNames.insert("otava::assembly::AssemblyContext::MakeContent(otava::assembly::Value*)");
-    skipInvokeCheckingFNames.insert("otava::assembly::AssemblyContext::MakeSizePrefix(long long int, otava::assembly::Value*)");
-    skipInvokeCheckingFNames.insert("otava::assembly::AssemblyContext::MakeBinaryExpr(otava::assembly::Value*, otava::assembly::Value*, otava::assembly::Operator)");
-    skipInvokeCheckingFNames.insert("otava::assembly::DeclarationSection::AddPublicDeclaration(otava::assembly::PublicDeclaration*)");
-    skipInvokeCheckingFNames.insert("otava::assembly::DeclarationSection::AddLinkOnceDeclaration(otava::assembly::LinkOnceDeclaration*)");
-    skipInvokeCheckingFNames.insert("otava::assembly::DataSection::AddData(otava::assembly::Data*)");
-    skipInvokeCheckingFNames.insert("otava::assembly::CodeSection::CreateFunction(const std::string&)");
-    skipInvokeCheckingFNames.insert("otava::assembly::Function::AddInstruction(otava::assembly::Instruction*)");
-    skipInvokeCheckingFNames.insert("otava::assembly::Registers::Registers()");
-    skipInvokeCheckingFNames.insert("otava::intermediate::Function::RemoveEntryAndExitBlocks()");
-    skipInvokeCheckingFNames.insert("otava::symbols::ArgumentConversionTable::GetAdjustDeletePtrConversionFn(otava::symbols::TypeSymbol*, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::ArgumentConversionTable::GetDynamicPtrCastFn(otava::symbols::TypeSymbol*, otava::symbols::TypeSymbol*, const soul::ast::FullSpan&, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::ArgumentConversionTable::GetArgumentConversion(otava::symbols::TypeSymbol*, otava::symbols::TypeSymbol*, otava::symbols::BoundExpressionNode*, const soul::ast::FullSpan&, otava::symbols::ArgumentMatch&, otava::symbols::FunctionMatch&, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::ClassTypeSymbol::GetVTabVariable(otava::symbols::Emitter&, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::Context::PushBoundFunction(otava::symbols::BoundFunctionNode*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::Context::AddBoundVTabFunction(otava::symbols::BoundFunctionNode*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::Context::AddBoundClass(otava::symbols::ClassTypeSymbol*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EndFunctionDefinition(otava::ast::Node*, int, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluationContext::GetIntegerValue(unsigned long long int, otava::symbols::TypeSymbol*, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluationContext::GetFloatingValue(double, otava::symbols::TypeSymbol*, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluationContext::GetCharValue(char32_t, otava::symbols::TypeSymbol*, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluationContext::GetSymbolValue(otava::symbols::Symbol*, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluationContext::GetInvokeValue(otava::symbols::Value*, const std::vector<otava::symbols::Value*>&, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluationContext::GetArrayValue(otava::symbols::TypeSymbol*, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluationContext::GetStructureValue(otava::symbols::TypeSymbol*, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluationContext::GetFunctionGroupValue(otava::symbols::Module*, otava::symbols::SymbolId, otava::symbols::FunctionGroupSymbol*, otava::symbols::FunctionSymbol*, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluationContext::GetTypeValue(otava::symbols::Module*, otava::symbols::SymbolId, otava::symbols::TypeSymbol*, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluationContext::AddValue(otava::symbols::Value*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::FundamentalTypeValue<unsigned char>::IrValue(otava::symbols::Emitter&, const soul::ast::FullSpan&, otava::symbols::Context*) override");
-    skipInvokeCheckingFNames.insert("otava::symbols::FundamentalTypeValue<signed char>::IrValue(otava::symbols::Emitter&, const soul::ast::FullSpan&, otava::symbols::Context*) override");
-    skipInvokeCheckingFNames.insert("otava::symbols::FundamentalTypeValue<unsigned short int>::IrValue(otava::symbols::Emitter&, const soul::ast::FullSpan&, otava::symbols::Context*) override");
-    skipInvokeCheckingFNames.insert("otava::symbols::FundamentalTypeValue<short int>::IrValue(otava::symbols::Emitter&, const soul::ast::FullSpan&, otava::symbols::Context*) override");
-    skipInvokeCheckingFNames.insert("otava::symbols::FundamentalTypeValue<unsigned int>::IrValue(otava::symbols::Emitter&, const soul::ast::FullSpan&, otava::symbols::Context*) override");
-    skipInvokeCheckingFNames.insert("otava::symbols::FundamentalTypeValue<int>::IrValue(otava::symbols::Emitter&, const soul::ast::FullSpan&, otava::symbols::Context*) override");
-    skipInvokeCheckingFNames.insert("otava::symbols::FundamentalTypeValue<long long int>::IrValue(otava::symbols::Emitter&, const soul::ast::FullSpan&, otava::symbols::Context*) override");
-    skipInvokeCheckingFNames.insert("otava::symbols::FundamentalTypeValue<unsigned long long int>::IrValue(otava::symbols::Emitter&, const soul::ast::FullSpan&, otava::symbols::Context*) override");
-    skipInvokeCheckingFNames.insert("otava::symbols::FundamentalTypeValue<float>::IrValue(otava::symbols::Emitter&, const soul::ast::FullSpan&, otava::symbols::Context*) override");
-    skipInvokeCheckingFNames.insert("otava::symbols::FundamentalTypeValue<double>::IrValue(otava::symbols::Emitter&, const soul::ast::FullSpan&, otava::symbols::Context*) override");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerUnaryOperator(otava::symbols::FundamentalTypeValue<unsigned char>*, std::negate<unsigned char>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerUnaryOperator(otava::symbols::FundamentalTypeValue<signed char>*, std::negate<signed char>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerUnaryOperator(otava::symbols::FundamentalTypeValue<short int>*, std::negate<short int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerUnaryOperator(otava::symbols::FundamentalTypeValue<unsigned short int>*, std::negate<unsigned short int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerUnaryOperator(otava::symbols::FundamentalTypeValue<int>*, std::negate<int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerUnaryOperator(otava::symbols::FundamentalTypeValue<unsigned int>*, std::negate<unsigned int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerUnaryOperator(otava::symbols::FundamentalTypeValue<long long int>*, std::negate<long long int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerUnaryOperator(otava::symbols::FundamentalTypeValue<unsigned long long int>*, std::negate<unsigned long long int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateFloatingUnaryOperator(otava::symbols::FundamentalTypeValue<float>*, std::negate<float>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateFloatingUnaryOperator(otava::symbols::FundamentalTypeValue<double>*, std::negate<double>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerUnaryOperator(otava::symbols::FundamentalTypeValue<unsigned char>*, std::bit_not<unsigned char>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerUnaryOperator(otava::symbols::FundamentalTypeValue<signed char>*, std::bit_not<signed char>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerUnaryOperator(otava::symbols::FundamentalTypeValue<short int>*, std::bit_not<short int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerUnaryOperator(otava::symbols::FundamentalTypeValue<unsigned short int>*, std::bit_not<unsigned short int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerUnaryOperator(otava::symbols::FundamentalTypeValue<int>*, std::bit_not<int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerUnaryOperator(otava::symbols::FundamentalTypeValue<unsigned int>*, std::bit_not<unsigned int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerUnaryOperator(otava::symbols::FundamentalTypeValue<long long int>*, std::bit_not<long long int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerUnaryOperator(otava::symbols::FundamentalTypeValue<unsigned long long int>*, std::bit_not<unsigned long long int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<unsigned char>*, otava::symbols::FundamentalTypeValue<unsigned char>*, std::plus<unsigned char>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<signed char>*, otava::symbols::FundamentalTypeValue<signed char>*, std::plus<signed char>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<short int>*, otava::symbols::FundamentalTypeValue<short int>*, std::plus<short int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<unsigned short int>*, otava::symbols::FundamentalTypeValue<unsigned short int>*, std::plus<unsigned short int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<int>*, otava::symbols::FundamentalTypeValue<int>*, std::plus<int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<unsigned int>*, otava::symbols::FundamentalTypeValue<unsigned int>*, std::plus<unsigned int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<long long int>*, otava::symbols::FundamentalTypeValue<long long int>*, std::plus<long long int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<unsigned long long int>*, otava::symbols::FundamentalTypeValue<unsigned long long int>*, std::plus<unsigned long long int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateFloatingBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<float>*, otava::symbols::FundamentalTypeValue<float>*, std::plus<float>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateFloatingBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<double>*, otava::symbols::FundamentalTypeValue<double>*, std::plus<double>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<unsigned char>*, otava::symbols::FundamentalTypeValue<unsigned char>*, std::minus<unsigned char>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<signed char>*, otava::symbols::FundamentalTypeValue<signed char>*, std::minus<signed char>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<short int>*, otava::symbols::FundamentalTypeValue<short int>*, std::minus<short int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<unsigned short int>*, otava::symbols::FundamentalTypeValue<unsigned short int>*, std::minus<unsigned short int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<int>*, otava::symbols::FundamentalTypeValue<int>*, std::minus<int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<unsigned int>*, otava::symbols::FundamentalTypeValue<unsigned int>*, std::minus<unsigned int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<long long int>*, otava::symbols::FundamentalTypeValue<long long int>*, std::minus<long long int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<unsigned long long int>*, otava::symbols::FundamentalTypeValue<unsigned long long int>*, std::minus<unsigned long long int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateFloatingBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<float>*, otava::symbols::FundamentalTypeValue<float>*, std::minus<float>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateFloatingBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<double>*, otava::symbols::FundamentalTypeValue<double>*, std::minus<double>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<unsigned char>*, otava::symbols::FundamentalTypeValue<unsigned char>*, std::multiplies<unsigned char>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<signed char>*, otava::symbols::FundamentalTypeValue<signed char>*, std::multiplies<signed char>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<short int>*, otava::symbols::FundamentalTypeValue<short int>*, std::multiplies<short int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<unsigned short int>*, otava::symbols::FundamentalTypeValue<unsigned short int>*, std::multiplies<unsigned short int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<int>*, otava::symbols::FundamentalTypeValue<int>*, std::multiplies<int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<unsigned int>*, otava::symbols::FundamentalTypeValue<unsigned int>*, std::multiplies<unsigned int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<long long int>*, otava::symbols::FundamentalTypeValue<long long int>*, std::multiplies<long long int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<unsigned long long int>*, otava::symbols::FundamentalTypeValue<unsigned long long int>*, std::multiplies<unsigned long long int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateFloatingBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<float>*, otava::symbols::FundamentalTypeValue<float>*, std::multiplies<float>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateFloatingBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<double>*, otava::symbols::FundamentalTypeValue<double>*, std::multiplies<double>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<unsigned char>*, otava::symbols::FundamentalTypeValue<unsigned char>*, std::divides<unsigned char>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<signed char>*, otava::symbols::FundamentalTypeValue<signed char>*, std::divides<signed char>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<short int>*, otava::symbols::FundamentalTypeValue<short int>*, std::divides<short int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<unsigned short int>*, otava::symbols::FundamentalTypeValue<unsigned short int>*, std::divides<unsigned short int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<int>*, otava::symbols::FundamentalTypeValue<int>*, std::divides<int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<unsigned int>*, otava::symbols::FundamentalTypeValue<unsigned int>*, std::divides<unsigned int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<long long int>*, otava::symbols::FundamentalTypeValue<long long int>*, std::divides<long long int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<unsigned long long int>*, otava::symbols::FundamentalTypeValue<unsigned long long int>*, std::divides<unsigned long long int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateFloatingBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<float>*, otava::symbols::FundamentalTypeValue<float>*, std::divides<float>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateFloatingBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<double>*, otava::symbols::FundamentalTypeValue<double>*, std::divides<double>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<unsigned char>*, otava::symbols::FundamentalTypeValue<unsigned char>*, std::modulus<unsigned char>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<signed char>*, otava::symbols::FundamentalTypeValue<signed char>*, std::modulus<signed char>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<short int>*, otava::symbols::FundamentalTypeValue<short int>*, std::modulus<short int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<unsigned short int>*, otava::symbols::FundamentalTypeValue<unsigned short int>*, std::modulus<unsigned short int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<int>*, otava::symbols::FundamentalTypeValue<int>*, std::modulus<int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<unsigned int>*, otava::symbols::FundamentalTypeValue<unsigned int>*, std::modulus<unsigned int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<long long int>*, otava::symbols::FundamentalTypeValue<long long int>*, std::modulus<long long int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<unsigned long long int>*, otava::symbols::FundamentalTypeValue<unsigned long long int>*, std::modulus<unsigned long long int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<unsigned char>*, otava::symbols::FundamentalTypeValue<unsigned char>*, otava::symbols::shift_left<unsigned char>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<signed char>*, otava::symbols::FundamentalTypeValue<signed char>*, otava::symbols::shift_left<signed char>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<short int>*, otava::symbols::FundamentalTypeValue<short int>*, otava::symbols::shift_left<short int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<unsigned short int>*, otava::symbols::FundamentalTypeValue<unsigned short int>*, otava::symbols::shift_left<unsigned short int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<int>*, otava::symbols::FundamentalTypeValue<int>*, otava::symbols::shift_left<int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<unsigned int>*, otava::symbols::FundamentalTypeValue<unsigned int>*, otava::symbols::shift_left<unsigned int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<long long int>*, otava::symbols::FundamentalTypeValue<long long int>*, otava::symbols::shift_left<long long int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<unsigned long long int>*, otava::symbols::FundamentalTypeValue<unsigned long long int>*, otava::symbols::shift_left<unsigned long long int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateShiftLeft(otava::symbols::Value*, otava::symbols::Value*, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateShiftRight(otava::symbols::Value*, otava::symbols::Value*, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<unsigned char>*, otava::symbols::FundamentalTypeValue<unsigned char>*, otava::symbols::shift_right<unsigned char>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<signed char>*, otava::symbols::FundamentalTypeValue<signed char>*, otava::symbols::shift_right<signed char>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<short int>*, otava::symbols::FundamentalTypeValue<short int>*, otava::symbols::shift_right<short int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<unsigned short int>*, otava::symbols::FundamentalTypeValue<unsigned short int>*, otava::symbols::shift_right<unsigned short int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<int>*, otava::symbols::FundamentalTypeValue<int>*, otava::symbols::shift_right<int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<unsigned int>*, otava::symbols::FundamentalTypeValue<unsigned int>*, otava::symbols::shift_right<unsigned int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<long long int>*, otava::symbols::FundamentalTypeValue<long long int>*, otava::symbols::shift_right<long long int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<unsigned long long int>*, otava::symbols::FundamentalTypeValue<unsigned long long int>*, otava::symbols::shift_right<unsigned long long int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<unsigned char>*, otava::symbols::FundamentalTypeValue<unsigned char>*, std::bit_or<unsigned char>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<signed char>*, otava::symbols::FundamentalTypeValue<signed char>*, std::bit_or<signed char>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<short int>*, otava::symbols::FundamentalTypeValue<short int>*, std::bit_or<short int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<unsigned short int>*, otava::symbols::FundamentalTypeValue<unsigned short int>*, std::bit_or<unsigned short int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<int>*, otava::symbols::FundamentalTypeValue<int>*, std::bit_or<int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<unsigned int>*, otava::symbols::FundamentalTypeValue<unsigned int>*, std::bit_or<unsigned int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<long long int>*, otava::symbols::FundamentalTypeValue<long long int>*, std::bit_or<long long int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<unsigned long long int>*, otava::symbols::FundamentalTypeValue<unsigned long long int>*, std::bit_or<unsigned long long int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<unsigned char>*, otava::symbols::FundamentalTypeValue<unsigned char>*, std::bit_xor<unsigned char>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<signed char>*, otava::symbols::FundamentalTypeValue<signed char>*, std::bit_xor<signed char>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<short int>*, otava::symbols::FundamentalTypeValue<short int>*, std::bit_xor<short int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<unsigned short int>*, otava::symbols::FundamentalTypeValue<unsigned short int>*, std::bit_xor<unsigned short int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<int>*, otava::symbols::FundamentalTypeValue<int>*, std::bit_xor<int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<unsigned int>*, otava::symbols::FundamentalTypeValue<unsigned int>*, std::bit_xor<unsigned int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<long long int>*, otava::symbols::FundamentalTypeValue<long long int>*, std::bit_xor<long long int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<unsigned long long int>*, otava::symbols::FundamentalTypeValue<unsigned long long int>*, std::bit_xor<unsigned long long int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<unsigned char>*, otava::symbols::FundamentalTypeValue<unsigned char>*, std::bit_and<unsigned char>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<signed char>*, otava::symbols::FundamentalTypeValue<signed char>*, std::bit_and<signed char>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<short int>*, otava::symbols::FundamentalTypeValue<short int>*, std::bit_and<short int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<unsigned short int>*, otava::symbols::FundamentalTypeValue<unsigned short int>*, std::bit_and<unsigned short int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<int>*, otava::symbols::FundamentalTypeValue<int>*, std::bit_and<int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<unsigned int>*, otava::symbols::FundamentalTypeValue<unsigned int>*, std::bit_and<unsigned int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<long long int>*, otava::symbols::FundamentalTypeValue<long long int>*, std::bit_and<long long int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateIntegerBinaryOperator(otava::symbols::ValueKind, otava::symbols::FundamentalTypeValue<unsigned long long int>*, otava::symbols::FundamentalTypeValue<unsigned long long int>*, std::bit_and<unsigned long long int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateComparisonOperator(otava::symbols::FundamentalTypeValue<unsigned char>*, otava::symbols::FundamentalTypeValue<unsigned char>*, std::equal_to<unsigned char>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateComparisonOperator(otava::symbols::FundamentalTypeValue<signed char>*, otava::symbols::FundamentalTypeValue<signed char>*, std::equal_to<signed char>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateComparisonOperator(otava::symbols::FundamentalTypeValue<short int>*, otava::symbols::FundamentalTypeValue<short int>*, std::equal_to<short int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateComparisonOperator(otava::symbols::FundamentalTypeValue<unsigned short int>*, otava::symbols::FundamentalTypeValue<unsigned short int>*, std::equal_to<unsigned short int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateComparisonOperator(otava::symbols::FundamentalTypeValue<int>*, otava::symbols::FundamentalTypeValue<int>*, std::equal_to<int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateComparisonOperator(otava::symbols::FundamentalTypeValue<unsigned int>*, otava::symbols::FundamentalTypeValue<unsigned int>*, std::equal_to<unsigned int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateComparisonOperator(otava::symbols::FundamentalTypeValue<long long int>*, otava::symbols::FundamentalTypeValue<long long int>*, std::equal_to<long long int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateComparisonOperator(otava::symbols::FundamentalTypeValue<unsigned long long int>*, otava::symbols::FundamentalTypeValue<unsigned long long int>*, std::equal_to<unsigned long long int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateComparisonOperator(otava::symbols::FundamentalTypeValue<float>*, otava::symbols::FundamentalTypeValue<float>*, std::equal_to<float>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateComparisonOperator(otava::symbols::FundamentalTypeValue<double>*, otava::symbols::FundamentalTypeValue<double>*, std::equal_to<double>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateComparisonOperator(otava::symbols::FundamentalTypeValue<unsigned char>*, otava::symbols::FundamentalTypeValue<unsigned char>*, std::not_equal_to<unsigned char>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateComparisonOperator(otava::symbols::FundamentalTypeValue<signed char>*, otava::symbols::FundamentalTypeValue<signed char>*, std::not_equal_to<signed char>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateComparisonOperator(otava::symbols::FundamentalTypeValue<short int>*, otava::symbols::FundamentalTypeValue<short int>*, std::not_equal_to<short int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateComparisonOperator(otava::symbols::FundamentalTypeValue<unsigned short int>*, otava::symbols::FundamentalTypeValue<unsigned short int>*, std::not_equal_to<unsigned short int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateComparisonOperator(otava::symbols::FundamentalTypeValue<int>*, otava::symbols::FundamentalTypeValue<int>*, std::not_equal_to<int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateComparisonOperator(otava::symbols::FundamentalTypeValue<unsigned int>*, otava::symbols::FundamentalTypeValue<unsigned int>*, std::not_equal_to<unsigned int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateComparisonOperator(otava::symbols::FundamentalTypeValue<long long int>*, otava::symbols::FundamentalTypeValue<long long int>*, std::not_equal_to<long long int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateComparisonOperator(otava::symbols::FundamentalTypeValue<unsigned long long int>*, otava::symbols::FundamentalTypeValue<unsigned long long int>*, std::not_equal_to<unsigned long long int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateComparisonOperator(otava::symbols::FundamentalTypeValue<float>*, otava::symbols::FundamentalTypeValue<float>*, std::not_equal_to<float>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateComparisonOperator(otava::symbols::FundamentalTypeValue<double>*, otava::symbols::FundamentalTypeValue<double>*, std::not_equal_to<double>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateComparisonOperator(otava::symbols::FundamentalTypeValue<unsigned char>*, otava::symbols::FundamentalTypeValue<unsigned char>*, std::less<unsigned char>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateComparisonOperator(otava::symbols::FundamentalTypeValue<signed char>*, otava::symbols::FundamentalTypeValue<signed char>*, std::less<signed char>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateComparisonOperator(otava::symbols::FundamentalTypeValue<short int>*, otava::symbols::FundamentalTypeValue<short int>*, std::less<short int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateComparisonOperator(otava::symbols::FundamentalTypeValue<unsigned short int>*, otava::symbols::FundamentalTypeValue<unsigned short int>*, std::less<unsigned short int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateComparisonOperator(otava::symbols::FundamentalTypeValue<int>*, otava::symbols::FundamentalTypeValue<int>*, std::less<int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateComparisonOperator(otava::symbols::FundamentalTypeValue<unsigned int>*, otava::symbols::FundamentalTypeValue<unsigned int>*, std::less<unsigned int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateComparisonOperator(otava::symbols::FundamentalTypeValue<long long int>*, otava::symbols::FundamentalTypeValue<long long int>*, std::less<long long int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateComparisonOperator(otava::symbols::FundamentalTypeValue<unsigned long long int>*, otava::symbols::FundamentalTypeValue<unsigned long long int>*, std::less<unsigned long long int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateComparisonOperator(otava::symbols::FundamentalTypeValue<float>*, otava::symbols::FundamentalTypeValue<float>*, std::less<float>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateComparisonOperator(otava::symbols::FundamentalTypeValue<double>*, otava::symbols::FundamentalTypeValue<double>*, std::less<double>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateComparisonOperator(otava::symbols::FundamentalTypeValue<unsigned char>*, otava::symbols::FundamentalTypeValue<unsigned char>*, std::greater<unsigned char>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateComparisonOperator(otava::symbols::FundamentalTypeValue<signed char>*, otava::symbols::FundamentalTypeValue<signed char>*, std::greater<signed char>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateComparisonOperator(otava::symbols::FundamentalTypeValue<short int>*, otava::symbols::FundamentalTypeValue<short int>*, std::greater<short int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateComparisonOperator(otava::symbols::FundamentalTypeValue<unsigned short int>*, otava::symbols::FundamentalTypeValue<unsigned short int>*, std::greater<unsigned short int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateComparisonOperator(otava::symbols::FundamentalTypeValue<int>*, otava::symbols::FundamentalTypeValue<int>*, std::greater<int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateComparisonOperator(otava::symbols::FundamentalTypeValue<unsigned int>*, otava::symbols::FundamentalTypeValue<unsigned int>*, std::greater<unsigned int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateComparisonOperator(otava::symbols::FundamentalTypeValue<long long int>*, otava::symbols::FundamentalTypeValue<long long int>*, std::greater<long long int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateComparisonOperator(otava::symbols::FundamentalTypeValue<unsigned long long int>*, otava::symbols::FundamentalTypeValue<unsigned long long int>*, std::greater<unsigned long long int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateComparisonOperator(otava::symbols::FundamentalTypeValue<float>*, otava::symbols::FundamentalTypeValue<float>*, std::greater<float>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateComparisonOperator(otava::symbols::FundamentalTypeValue<double>*, otava::symbols::FundamentalTypeValue<double>*, std::greater<double>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateComparisonOperator(otava::symbols::FundamentalTypeValue<unsigned char>*, otava::symbols::FundamentalTypeValue<unsigned char>*, std::less_equal<unsigned char>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateComparisonOperator(otava::symbols::FundamentalTypeValue<signed char>*, otava::symbols::FundamentalTypeValue<signed char>*, std::less_equal<signed char>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateComparisonOperator(otava::symbols::FundamentalTypeValue<short int>*, otava::symbols::FundamentalTypeValue<short int>*, std::less_equal<short int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateComparisonOperator(otava::symbols::FundamentalTypeValue<unsigned short int>*, otava::symbols::FundamentalTypeValue<unsigned short int>*, std::less_equal<unsigned short int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateComparisonOperator(otava::symbols::FundamentalTypeValue<int>*, otava::symbols::FundamentalTypeValue<int>*, std::less_equal<int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateComparisonOperator(otava::symbols::FundamentalTypeValue<unsigned int>*, otava::symbols::FundamentalTypeValue<unsigned int>*, std::less_equal<unsigned int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateComparisonOperator(otava::symbols::FundamentalTypeValue<long long int>*, otava::symbols::FundamentalTypeValue<long long int>*, std::less_equal<long long int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateComparisonOperator(otava::symbols::FundamentalTypeValue<unsigned long long int>*, otava::symbols::FundamentalTypeValue<unsigned long long int>*, std::less_equal<unsigned long long int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateComparisonOperator(otava::symbols::FundamentalTypeValue<float>*, otava::symbols::FundamentalTypeValue<float>*, std::less_equal<float>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateComparisonOperator(otava::symbols::FundamentalTypeValue<double>*, otava::symbols::FundamentalTypeValue<double>*, std::less_equal<double>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateComparisonOperator(otava::symbols::FundamentalTypeValue<unsigned char>*, otava::symbols::FundamentalTypeValue<unsigned char>*, std::greater_equal<unsigned char>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateComparisonOperator(otava::symbols::FundamentalTypeValue<signed char>*, otava::symbols::FundamentalTypeValue<signed char>*, std::greater_equal<signed char>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateComparisonOperator(otava::symbols::FundamentalTypeValue<short int>*, otava::symbols::FundamentalTypeValue<short int>*, std::greater_equal<short int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateComparisonOperator(otava::symbols::FundamentalTypeValue<unsigned short int>*, otava::symbols::FundamentalTypeValue<unsigned short int>*, std::greater_equal<unsigned short int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateComparisonOperator(otava::symbols::FundamentalTypeValue<int>*, otava::symbols::FundamentalTypeValue<int>*, std::greater_equal<int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateComparisonOperator(otava::symbols::FundamentalTypeValue<unsigned int>*, otava::symbols::FundamentalTypeValue<unsigned int>*, std::greater_equal<unsigned int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateComparisonOperator(otava::symbols::FundamentalTypeValue<long long int>*, otava::symbols::FundamentalTypeValue<long long int>*, std::greater_equal<long long int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateComparisonOperator(otava::symbols::FundamentalTypeValue<unsigned long long int>*, otava::symbols::FundamentalTypeValue<unsigned long long int>*, std::greater_equal<unsigned long long int>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateComparisonOperator(otava::symbols::FundamentalTypeValue<float>*, otava::symbols::FundamentalTypeValue<float>*, std::greater_equal<float>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::EvaluateComparisonOperator(otava::symbols::FundamentalTypeValue<double>*, otava::symbols::FundamentalTypeValue<double>*, std::greater_equal<double>, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::PrintWarning(const otava::symbols::Exception&, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::CleanupBlock::Add(otava::symbols::BoundExpressionNode*, otava::symbols::Context*)");
-    skipInvokeCheckingFNames.insert("otava::symbols::OperatorGroupNameMap::OperatorGroupNameMap()");
-    skipInvokeCheckingFNames.insert("otava::symbols::ExpressionBinder::Visit(otava::ast::BracedInitListNode&)");
-    skipInvokeCheckingFNames.insert("std::insertion_sort(std::pair<otava::symbols::FunctionSymbol*, int>*, std::pair<otava::symbols::FunctionSymbol*, int>*, otava::symbols::FunctionScoreGreater)");
-    skipInvokeCheckingFNames.insert("otava::symbols::StatementBinder::Visit(otava::ast::MemberInitializerNode&)");
-    skipInvokeCheckingFNames.insert("otava::symbols::SymbolTable::SymbolTable(otava::symbols::Module*, bool)");
-    skipInvokeCheckingFNames.insert("otava::build::Solution::AddProject(otava::build::Project*, bool)");
-    return skipInvokeCheckingFNames;
-}
-
 void BuildSequentially(Project* project, const std::string& config, int optLevelParam, const std::string& optFn, BuildFlags flags, std::ostream* outFile)
 {
-    std::unordered_set<std::string> skipInvokeSettingSet = SkipInvokeSettingSet();
+    project->MakeSkipInvokeCheckingSet();
+    std::unordered_set<std::string>* skipInvokeSettingSet = project->GetSkipInvokeCheckingSet();
     otava::symbols::ResetCompileEnded();
     otava::symbols::ModuleMapper moduleMapper;
     otava::ast::NodeIdFactory nodeIdFactory;
@@ -671,9 +439,9 @@ void BuildSequentially(Project* project, const std::string& config, int optLevel
     moduleContext.SetOptLevel(optLevel);
     moduleContext.SetOptFn(optFn);
     moduleContext.SetCurrentProject(project);
-    if (project->HasDefine("NOWARN"))
+    if (project->HasDefine("WARNINIGS"))
     {
-        moduleContext.SetFlag(otava::symbols::ContextFlags::noWarnings);
+        moduleContext.SetFlag(otava::symbols::ContextFlags::warnings);
     }
     otava::symbols::Index importIndex = otava::symbols::Index(otava::symbols::ToUnderlying(moduleMapper.ModuleCount()));
     if (project->GetTarget() == Target::program)
@@ -744,9 +512,9 @@ void BuildSequentially(Project* project, const std::string& config, int optLevel
             {
                 context->SetReleaseConfig();
             }
-            if (project->HasDefine("NOWARN"))
+            if (project->HasDefine("WARNINIGS"))
             {
-                context->SetFlag(otava::symbols::ContextFlags::noWarnings);
+                context->SetFlag(otava::symbols::ContextFlags::warnings);
             }
             if (project->HasDefine("DEBUG_MEMORY"))
             {
@@ -754,7 +522,7 @@ void BuildSequentially(Project* project, const std::string& config, int optLevel
             }
             context->SetFileMap(project->GetFileMap());
             context->SetDebugOutputStream(outFile);
-            context->SetSkipInvokeCheckingSet(&skipInvokeSettingSet);
+            context->SetSkipInvokeCheckingSet(skipInvokeSettingSet);
             std::unique_ptr<otava::symbols::Module> module = project->ReleaseModule(file);
             moduleMapper.ResetModule(module->Name());
             context->SetModule(module.get());
@@ -840,7 +608,7 @@ void BuildSequentially(Project* project, const std::string& config, int optLevel
         std::unique_ptr<otava::symbols::Module> module = project->ReleaseModule(file);
         std::string asmFilePath = util::Path::Combine(moduleDir, util::Path::GetFileName(module->FilePath()) + ".asm");
         module->SetAsmFilePath(asmFilePath);
-        if (module->UpToDate(&moduleContext))
+        if ((flags & BuildFlags::rebuild) == BuildFlags::none && module->UpToDate(&moduleContext))
         {
             moduleMapper.RemoveModule(module.get());
             std::string asmFileName = util::Path::GetFileName(filePath) + ".asm";
@@ -886,7 +654,7 @@ void BuildSequentially(Project* project, const std::string& config, int optLevel
         context->SetCurrentConfigurations(configurations);
         context->SetOptLevel(optLevel);
         context->SetOptFn(optFn);
-        context->SetSkipInvokeCheckingSet(&skipInvokeSettingSet);
+        context->SetSkipInvokeCheckingSet(skipInvokeSettingSet);
         std::string compileUnitId = "compile_unit_" + util::GetSha1MessageDigest(filePath);
         context->GetBoundCompileUnit()->SetId(compileUnitId);
         context->SetCurrentProject(project);
@@ -898,9 +666,9 @@ void BuildSequentially(Project* project, const std::string& config, int optLevel
         {
             context->SetReleaseConfig();
         }
-        if (project->HasDefine("NOWARN"))
+        if (project->HasDefine("WARNINIGS"))
         {
-            context->SetFlag(otava::symbols::ContextFlags::noWarnings);
+            context->SetFlag(otava::symbols::ContextFlags::warnings);
         }
         if (project->HasDefine("DEBUG_MEMORY"))
         {
@@ -998,10 +766,10 @@ void BuildSequentially(Project* project, const std::string& config, int optLevel
         }
         otava::symbols::Context mainUnitContext;
         mainUnitContext.SetModuleMapper(&moduleMapper);
-        if (project->HasDefine("NOWARN"))
+        mainUnitContext.SetSkipInvokeCheckingSet(skipInvokeSettingSet);
+        if (project->HasDefine("WARNINIGS"))
         {
-            mainUnitContext.SetFlag(otava::symbols::ContextFlags::noWarnings);
-            mainUnitContext.SetSkipInvokeCheckingSet(&skipInvokeSettingSet);
+            mainUnitContext.SetFlag(otava::symbols::ContextFlags::warnings);
         }
         std::string mainAsmFileName = GenerateMainUnit(moduleMapper, util::Path::Combine(util::Path::GetDirectoryName(projectFilePath), cppFileName),
             mainFunctionIrName, mainFunctionParams, allCompileUnitInitFunctionNames, config, optLevel, project, configurations, &mainUnitContext);

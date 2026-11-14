@@ -10,3 +10,4 @@ interface <slg.lexer.cppm>;
 source <slg.lexer.cpp>;
 interface <spg.lexer.cppm>;
 source <spg.lexer.cpp>;
+interface <lexers.cppm>;

@@ -11,6 +11,7 @@ export module otava.parser.function;
 [implementation]import soul.ast.lexer_pos_pair;
 [implementation]import otava.token;
 [implementation]import otava.lexer;
+[implementation]import otava.lex;
 [implementation]import otava.symbols.declaration;
 [implementation]import otava.symbols.symbol_table;
 [implementation]import otava.parser.attribute;

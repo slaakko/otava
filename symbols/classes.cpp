@@ -79,7 +79,7 @@ ClassTypeSymbol::ClassTypeSymbol(Module* module_, SymbolId id_) :
     TypeSymbol(module_, id_), flags(ClassTypeSymbolFlags::none), classKind(ClassKind::class_), level(0), group(nullptr), 
     groupId(zeroSymbolId), vptrIndex(-1), deltaIndex(-1), currentFunctionIndex(1), specialization(nullptr), specializationId(zeroSymbolId),
     nextMemFnDefIndex(0), copyCtor(nullptr), contentFetched(false), destructing(false), vtabNameOffset(notFoundOffset), functionIndexMapResolved(false),
-    dtorVTabIndex(-1), irId(zeroSymbolId)
+    memFnDefSymbolIdMapResolved(false), dtorVTabIndex(-1), irId(zeroSymbolId)
 {
     GetScope()->SetKind(ScopeKind::classScope);
 }
@@ -88,7 +88,7 @@ ClassTypeSymbol::ClassTypeSymbol(Module* module_, SymbolId id_, const std::strin
     TypeSymbol(module_, id_, name_), flags(ClassTypeSymbolFlags::none), classKind(ClassKind::class_), level(0), group(nullptr), 
     groupId(zeroSymbolId), vptrIndex(-1), deltaIndex(-1), currentFunctionIndex(1), specialization(nullptr), specializationId(zeroSymbolId),
     nextMemFnDefIndex(0), copyCtor(nullptr), contentFetched(false), destructing(false), vtabNameOffset(notFoundOffset), functionIndexMapResolved(false),
-    dtorVTabIndex(-1), irId(zeroSymbolId)
+    memFnDefSymbolIdMapResolved(false), dtorVTabIndex(-1), irId(zeroSymbolId)
 {
     GetScope()->SetKind(ScopeKind::classScope);
 }
@@ -275,16 +275,6 @@ TypeSymbol* ClassTypeSymbol::Specialization(Context* context) const
 void ClassTypeSymbol::SetSpecialization(TypeSymbol* specialization_, Context* context) noexcept
 {
     specialization = specialization_;
-/*
-    if (specialization)
-    {
-        context->GetSymbolTable()->MapType(specialization);
-        if (specialization->IsClassTemplateSpecializationSymbol())
-        {
-            context->GetSymbolTable()->MapClassTemplateSpecialization(static_cast<ClassTemplateSpecializationSymbol*>(specialization));
-        }
-    }
-*/
 }
 
 bool ClassTypeSymbol::IsExplicitSpecialization(Context* context) const noexcept
@@ -468,17 +458,24 @@ void ClassTypeSymbol::ResetMemFnDefSymbol(FunctionDefinitionSymbol* memFnDefSymb
     }
 }
 
-FunctionDefinitionSymbol* ClassTypeSymbol::GetMemFnDefSymbol(int32_t defIndex) const noexcept
+const std::map<std::int32_t, FunctionDefinitionSymbol*>& ClassTypeSymbol::MemFnDefSymbolMap(Context* context) const
 {
-    auto it = memFnDefSymbolMap.find(defIndex);
-    if (it != memFnDefSymbolMap.end())
+    if (IsReadOnly() && !memFnDefSymbolIdMapResolved)
     {
-        return it->second;
+        memFnDefSymbolIdMapResolved = true;
+        for (const auto& p : memFnDefSymbolIdMap)
+        {
+            std::int32_t index = p.first;
+            SymbolId fnId = p.second;
+            FunctionDefinitionSymbol* fn = GetModule()->GetSymbolTable()->GetFunctionDefinitionSymbol(fnId, context);
+            if (!fn)
+            {
+                ThrowException("member function definition symbol id " + std::to_string(ToUnderlying(fnId)) + " not found");
+            }
+            memFnDefSymbolMap[index] = fn;
+        }
     }
-    else
-    {
-        return nullptr;
-    }
+    return memFnDefSymbolMap;
 }
 
 FunctionSymbol* ClassTypeSymbol::GetFunctionByIndex(std::int32_t functionIndex, Context* context) const 
@@ -1035,6 +1032,20 @@ void ClassTypeSymbol::Write(Writer& writer)
     {
         writer.GetBinaryStreamWriter().Write(ToUnderlying(zeroSymbolId));
     }
+    Cardinality nm = Cardinality(memFnDefSymbolMap.size());
+    writer.GetBinaryStreamWriter().Write(ToUnderlying(nm));
+    for (const auto& m : memFnDefSymbolMap)
+    {
+        std::int32_t index = m.first;
+        FunctionSymbol* fn = m.second;
+        if (fn->GetModule() != GetModule())
+        {
+            GetModule()->GetSymbolTable()->AddImportedSymbol(fn->Id(), fn->GetModule());
+        }
+        std::uint64_t id = ToUnderlying(fn->Id());
+        writer.GetBinaryStreamWriter().Write(index);
+        writer.GetBinaryStreamWriter().Write(id);
+    }
     writer.GetBinaryStreamWriter().Write(nextMemFnDefIndex);
     writer.GetBinaryStreamWriter().Write(ToUnderlying(irId));
 }
@@ -1093,6 +1104,13 @@ void ClassTypeSymbol::Read(Reader& reader)
     }
     vtabNameOffset = StringOffset(reader.CurrentReader().ReadUInt());
     specializationId = SymbolId(reader.CurrentReader().ReadULong());
+    Cardinality nm = Cardinality(reader.CurrentReader().ReadUInt());
+    for (Index i = Index(0); i < ToIndex(nm); ++i)
+    {
+        std::int32_t index = reader.CurrentReader().ReadInt();
+        SymbolId fnId = SymbolId(reader.CurrentReader().ReadULong());
+        memFnDefSymbolIdMap[index] = fnId;
+    }
     nextMemFnDefIndex = reader.CurrentReader().ReadInt();
     irId = SymbolId(reader.CurrentReader().ReadULong());
 }

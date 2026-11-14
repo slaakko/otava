@@ -212,6 +212,7 @@ public:
     inline void SetLine(int line_) noexcept { line = line_; }
     inline void SetCodeGenerator(CodeGen* codeGen_) noexcept { codeGen = codeGen_; }
     inline CodeGen* GetCodeGenerator() const noexcept { return codeGen; }
+    void CheckVFnNull(otava::intermediate::Value* fn, otava::intermediate::Type* fnType, otava::intermediate::Value* msg);
 private:
     otava::intermediate::IntermediateContext* context;
     IrValueStack* stack;

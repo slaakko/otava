@@ -101,7 +101,24 @@ void BufferedStream::Seek(std::int64_t pos, Origin origin)
     Flush();
     bytesAvailable = 0;
     baseStream.Seek(pos, origin);
-    SetPosition(pos);
+    switch (origin)
+    {
+    case Origin::seekCur:
+    {
+        SetPosition(Position() + pos);
+        break;
+    }
+    case Origin::seekEnd:
+    {
+        SetPosition(baseStream.Size() + pos);
+        break;
+    }
+    case Origin::seekSet:
+    {
+        SetPosition(pos);
+        break;
+    }
+    }
 }
 
 std::int64_t BufferedStream::Tell()

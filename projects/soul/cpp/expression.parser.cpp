@@ -1,5 +1,5 @@
 
-// this file has been automatically generated from 'D:/work/otava/projects/soul/cpp/expression.parser' using soul parser generator ospg version 0.3.1
+// this file has been automatically generated from 'D:/work/otava/projects/soul/cpp/expression.parser' using soul parser generator ospg version 0.3.4
 
 module soul.cpp.expression.parser;
 
@@ -18,6 +18,7 @@ import soul.cpp.literal.parser;
 import soul.cpp.identifier.parser;
 import soul.lex.slg;
 import soul.lex.spg;
+import soul.lex.lexers;
 
 namespace soul::cpp::expression::parser {
 

@@ -146,7 +146,7 @@ FunctionSymbol* InstantiateInlineFunction(FunctionSymbol* fn, const soul::ast::F
     }
     else
     {
-        if (!context->GetFlag(ContextFlags::noWarnings))
+        if (context->GetFlag(ContextFlags::warnings))
         {
             std::cout << "warning: function '" << fn->FullName(context) + "' not inlined because node not found" << "\n";
         }

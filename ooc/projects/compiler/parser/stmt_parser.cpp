@@ -8,6 +8,7 @@ module otava.parser.stmt;
 import soul.lexer;
 import soul.parser;
 import otava.lexer;
+import otava.lex;
 import otava.parser.statement;
 import otava.symbols.context;
 import util.unicode;

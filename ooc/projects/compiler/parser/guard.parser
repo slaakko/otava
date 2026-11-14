@@ -7,6 +7,7 @@ export module otava.parser.guard;
 
 [interface]import otava.symbols.context;
 [implementation]import otava.lexer;
+[implementation]import otava.lex;
 
 parser GuardParser
 {

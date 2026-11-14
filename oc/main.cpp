@@ -27,7 +27,7 @@ import util.time;
 
 std::string Version()
 {
-    return "0.3.3";
+    return "0.3.4";
 }
 
 void PrintHelp()
@@ -53,6 +53,8 @@ void PrintHelp()
     std::cout << "  Build using all cores." << "\n";
     std::cout << "--debug | -b" << "\n";
     std::cout << "  Set compile debugging on." << "\n";
+    std::cout << "--warnings | -w" << "\n";
+    std::cout << "  Generate warnings." << "\n";
     std::cout << "--out=FILENAME | -o=FILENAME" << "\n";
     std::cout << "  Write compile debug output to file FILENAME." << "\n";
     std::cout << "--opt-fn=FN | -f=FN" << "\n";
@@ -88,6 +90,7 @@ int main(int argc, const char** argv)
         int optLevel = -1;
         std::string optFn;
         bool time = false;
+        bool warnings = false;
         std::ofstream outFileStream;
         std::ostream* outFile = nullptr;
         for (int i = 1; i < argc; ++i)
@@ -184,6 +187,10 @@ int main(int argc, const char** argv)
                     else if (arg == "--time")
                     {
                         time = true;
+                    }
+                    else if (arg == "--warnings")
+                    {
+                        warnings = true;
                     }
                     else
                     {
@@ -299,6 +306,11 @@ int main(int argc, const char** argv)
                             time = true;
                             break;
                         }
+                        case 'w':
+                        {
+                            warnings = true;
+                            break;
+                        }
                         default:
                         {
                             otava::symbols::SetExceptionThrown();
@@ -321,6 +333,10 @@ int main(int argc, const char** argv)
         if (optLevel != -1)
         {
             otava::optimizer::Optimizer::Instance().SetOptimizations(std::to_string(optLevel));
+        }
+        if (warnings)
+        {
+            otava::build::DefineSymbol("WARNINGS");
         }
         std::chrono::time_point start = std::chrono::steady_clock::now();
         for (const auto& file : files)

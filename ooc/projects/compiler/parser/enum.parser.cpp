@@ -1,5 +1,5 @@
 
-// this file has been automatically generated from 'D:/work/otava/ooc/projects/compiler/parser/enum.parser' using soul parser generator ospg version 0.3.3
+// this file has been automatically generated from 'D:/work/otava/ooc/projects/compiler/parser/enum.parser' using soul parser generator ospg version 0.3.4
 
 module otava.parser.enums;
 
@@ -18,6 +18,7 @@ import otava.parser.punctuation;
 import otava.parser.type;
 import otava.token;
 import otava.lexer;
+import otava.lex;
 
 namespace otava::parser::enums {
 

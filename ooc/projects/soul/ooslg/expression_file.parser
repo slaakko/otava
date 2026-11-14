@@ -8,6 +8,7 @@ export module soul.slg.expression.file.parser;
 [implementation]import soul.common.common.parser;
 [implementation]import soul.common.token.parser;
 [implementation]import soul.lex.slg;
+[implementation]import soul.lex.lexers;
 
 parser ExpressionFileParser
 {

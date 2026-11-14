@@ -9,6 +9,7 @@ export module otava.parser.identifier;
 [implementation]import otava.ast;
 [implementation]import otava.token;
 [implementation]import otava.lexer;
+[implementation]import otava.lex;
 [implementation]import otava.symbols.symbol;
 [implementation]import otava.symbols.symbol_table;
 [implementation]import otava.symbols.type_resolver;

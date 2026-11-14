@@ -441,8 +441,8 @@ void ExplicitInstantiationSymbol::GetContent(Context* context)
     contentFetched = true;
     for (SymbolId functionDefinitionSymbolId : functionDefinitionSymbolIds)
     {
-        ExplicitlyInstantiatedFunctionDefinitionSymbol* 
-            functionSymbol =GetModule()->GetSymbolTable()->GetExplicitlyInstantiatedFunctionDefinitionSymbol(functionDefinitionSymbolId, context);
+        ExplicitlyInstantiatedFunctionDefinitionSymbol* functionSymbol = 
+            GetModule()->GetSymbolTable()->GetExplicitlyInstantiatedFunctionDefinitionSymbol(functionDefinitionSymbolId, context);
         if (!functionSymbol)
         {
             ThrowException("explicitly instantiated function definition symbol id " + std::to_string(ToUnderlying(functionDefinitionSymbolId)) + " not found");
@@ -486,7 +486,7 @@ void ExplicitInstantiationProcessor::Visit(otava::ast::ExplicitInstantiationNode
             ClassTypeSymbol* classTemplate = specialization->ClassTemplate(context);
             bool prevInternallyMapped = context->GetModule()->GetNodeIdFactory()->IsInternallyMapped();
             context->GetModule()->GetNodeIdFactory()->SetInternallyMapped(true);
-            for (const auto& memFnDefSymbolPair : classTemplate->MemFnDefSymbolMap())
+            for (const auto& memFnDefSymbolPair : classTemplate->MemFnDefSymbolMap(context))
             {
                 FunctionDefinitionSymbol* memFnDefSymbol = memFnDefSymbolPair.second;
                 std::map<TemplateParameterSymbol*, TypeSymbol*, TemplateParamLess> templateParameterMap;

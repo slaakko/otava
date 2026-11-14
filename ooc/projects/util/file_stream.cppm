@@ -1,3 +1,8 @@
+// =================================
+// Copyright (c) 2026 Seppo Laakko
+// Distributed under the MIT license
+// =================================
+
 export module util.file_stream;
 
 import std;
@@ -43,7 +48,7 @@ public:
     void Flush() override;
     void Seek(std::int64_t pos, Origin origin) override;
     std::int64_t Tell() override;
-    std::uint64_t Size() const;
+    std::int64_t Size() const override;
 private:
     std::string filePath;
     void* file;

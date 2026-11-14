@@ -78,7 +78,7 @@ enum class ContextFlags : std::uint64_t
     lookupOnlyFromMemberScope = static_cast<std::uint64_t>(1) << 47,
     setParentBlockIds = static_cast<std::uint64_t>(1) << 48,
     matchClassTemplateSpecializationConversion = static_cast<std::uint64_t>(1) << 49,
-    noWarnings = static_cast<std::uint64_t>(1) << 50,
+    warnings = static_cast<std::uint64_t>(1) << 50,
     debug = static_cast<std::uint64_t>(1) << 51,
     debugMemory = static_cast<std::uint64_t>(1) << 52,
     acquireTemporaryDestructorCalls = static_cast<std::uint64_t>(1) << 53,
@@ -92,7 +92,7 @@ enum class ContextFlags : std::uint64_t
     dontSearchOperationRepository = static_cast<std::uint64_t>(1) << 61,
     setValue = static_cast<std::uint64_t>(1) << 62,
     makeFinalLayout = static_cast<std::uint64_t>(1) << 63,
-    sticky = noWarnings | expected
+    sticky = warnings | expected
 };
 
 #ifdef OTAVA
@@ -332,6 +332,9 @@ public:
     void PushScope(Scope* scope_);
     void PopScope();
     Scope* GetScope() const { return scope; }
+    void PushFnNsScope(Scope* fnNsScope_);
+    void PopFnNsScope();
+    inline Scope* FnNsScope() const noexcept { return fnNsScope; }
     void PushTemplateModule(Module* templateModule_);
     void PopTemplateModule();
     inline Module* GetTemplateModule() const noexcept { return templateModule; }
@@ -450,6 +453,8 @@ private:
     std::stack<Scopes> scopesStack;
     Scope* scope;
     std::stack<Scope*> scopeStack;
+    Scope* fnNsScope;
+    std::stack<Scope*> fnNsScopeStack;
     Module* templateModule;
     std::stack<Module*> templateModuleStack;
     Scope* templateScope;
@@ -507,6 +512,7 @@ private:
 class FlagResetter
 {
 public:
+    inline FlagResetter(): context(nullptr) {}
     inline FlagResetter(Context* context_, ContextFlags flags) : context(context_) { context->PushResetFlag(flags); }
     inline ~FlagResetter()
     {
@@ -522,6 +528,15 @@ public:
             context->PopFlags();
             context = nullptr;
         }
+    }
+    inline void Reset(Context* context_, ContextFlags flags)
+    {
+        if (context)
+        {
+            context->PopFlags();
+        }
+        context = context_;
+        context->PushResetFlag(flags);
     }
 private:
     Context* context;
