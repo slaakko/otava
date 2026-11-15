@@ -22,7 +22,7 @@ void SetEx()
 
 std::string OtavaVersionStr()
 {
-    return "0.3.4";
+    return "0.3.5";
 }
 
 std::string OtavaRoot()

@@ -1471,6 +1471,7 @@ std::unique_ptr<BoundFunctionCallNode> ResolveOverload(Scope* scope, const std::
     bool instantiate = (flags & OverloadResolutionFlags::dontInstantiate) == OverloadResolutionFlags::none;
     if (instantiate)
     {
+        BindingSetter bindingSetter(context, false);
         FlagResetter flagResetter(context, ContextFlags::makeChildFn | ContextFlags::invoke | ContextFlags::tryCatch);
         ParseInlineMemberFunction(context, bestMatch->function);
         if (bestMatch->function->IsTemplate(context))

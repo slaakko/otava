@@ -246,6 +246,7 @@ public:
     virtual bool IsBoundParentMemberVariable(Context* context) const noexcept { return false; }
     virtual bool IsLvalueExpression(Context* context) const noexcept { return false; }
     virtual bool IsNoReturnFunctionCall() const noexcept { return false; }
+    virtual VariableSymbol* GetVariable() const noexcept { return nullptr; }
     void SetDestructTemporariesNode(BoundDestructTemporariesNode* destructTemporariesNode_) noexcept;
     inline BoundDestructTemporariesNode* DestructTemporariesNode() const noexcept { return destructTemporariesNode; }
     void DestructTemporaries(Emitter& emitter, Context* context);
@@ -818,7 +819,7 @@ public:
     BoundVariableNode(VariableSymbol* variable_, const soul::ast::FullSpan& fullSpan_, TypeSymbol* referredType_) noexcept;
     void Accept(BoundTreeVisitor& visitor) override;
     bool HasValue(Context* context) const noexcept override { return true; }
-    VariableSymbol* GetVariable() const noexcept { return variable; }
+    VariableSymbol* GetVariable() const noexcept override { return variable; }
     BoundExpressionNode* ThisPtr() const noexcept { return thisPtr.get(); }
     void SetThisPtr(BoundExpressionNode* thisPtr_) noexcept;
     void Load(Emitter& emitter, OperationFlags flags, const soul::ast::FullSpan& fullSpan, Context* context) override;
@@ -842,7 +843,7 @@ public:
     inline void SetLevel(int level_) noexcept { level = level_; }
     void Accept(BoundTreeVisitor& visitor) override;
     bool HasValue(Context* context) const noexcept override { return true; }
-    VariableSymbol* GetVariable() const noexcept { return variable; }
+    VariableSymbol* GetVariable() const noexcept override { return variable; }
     BoundExpressionNode* ThisPtr() const noexcept { return thisPtr.get(); }
     void SetThisPtr(BoundExpressionNode* thisPtr_) noexcept;
     void Load(Emitter& emitter, OperationFlags flags, const soul::ast::FullSpan& fullSpan, Context* context) override;
