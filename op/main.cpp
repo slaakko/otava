@@ -9,7 +9,7 @@ import util.text_util;
 
 std::string Version()
 {
-    return "0.3.5";
+    return "0.3.6";
 }
 
 constexpr int percentField = 0;

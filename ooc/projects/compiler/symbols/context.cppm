@@ -561,9 +561,9 @@ private:
 class BindingSetter
 {
 public:
-    BindingSetter(Context* context_) : context(context_), prevBinding(context->Binding())
+    BindingSetter(Context* context_, bool binding_) : context(context_), prevBinding(context->Binding()), binding(binding_)
     {
-        context->SetBinding(true);
+        context->SetBinding(binding);
     }
     ~BindingSetter()
     {
@@ -583,6 +583,7 @@ public:
 private:
     Context* context;
     bool prevBinding;
+    bool binding;
 };
 
 class CallerFnSetter

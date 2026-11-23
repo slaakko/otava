@@ -97,7 +97,7 @@ struct logical_not
 template<typename T>
 struct bit_and
 {
-    constexpr bool operator()(const T& x, const T& y) const noexcept
+    constexpr T operator()(const T& x, const T& y) const noexcept
     {
         return x & y;
     }
@@ -106,7 +106,7 @@ struct bit_and
 template<typename T>
 struct bit_or
 {
-    constexpr bool operator()(const T& x, const T& y) const noexcept
+    constexpr T operator()(const T& x, const T& y) const noexcept
     {
         return x | y;
     }
@@ -115,7 +115,7 @@ struct bit_or
 template<typename T>
 struct bit_xor
 {
-    constexpr bool operator()(const T& x, const T& y) const noexcept
+    constexpr T operator()(const T& x, const T& y) const noexcept
     {
         return x ^ y;
     }
@@ -124,7 +124,7 @@ struct bit_xor
 template<typename T>
 struct bit_not
 {
-    constexpr bool operator()(const T& x) const noexcept
+    constexpr T operator()(const T& x) const noexcept
     {
         return ~x;
     }

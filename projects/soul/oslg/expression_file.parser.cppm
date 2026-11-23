@@ -1,5 +1,5 @@
 
-// this file has been automatically generated from 'D:/work/otava/projects/soul/oslg/expression_file.parser' using soul parser generator ospg version 0.3.4
+// this file has been automatically generated from 'D:/work/otava/projects/soul/oslg/expression_file.parser' using soul parser generator ospg version 0.3.6
 
 export module soul.slg.expression.file.parser;
 

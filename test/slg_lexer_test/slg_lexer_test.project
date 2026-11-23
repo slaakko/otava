@@ -1,0 +1,9 @@
+project slg_lexer_test;
+target=program;
+reference <../../projects/util/util.project>;
+reference <../../projects/soul/token/token.project>;
+reference <../../projects/soul/ast/ast.project>;
+reference <../../projects/soul/lexer/lexer.project>;
+reference <../../projects/soul/lex/lex.project>;
+resource <../../projects/soul/lex/soul.lex.slg.classmap.rc>;
+source <main.cpp>;

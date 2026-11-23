@@ -1,5 +1,5 @@
 
-// this file has been automatically generated from 'D:/work/otava/projects/compiler/parser/simple_type.parser' using soul parser generator ospg version 0.3.4
+// this file has been automatically generated from 'D:/work/otava/projects/compiler/parser/simple_type.parser' using soul parser generator ospg version 0.3.6
 
 export module otava.parser.simple.type;
 

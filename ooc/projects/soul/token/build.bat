@@ -1,2 +1,2 @@
 @echo off
-oslg -v tokens.slg
+ooslg -v tokens.slg

@@ -39,6 +39,11 @@ struct IntermediateLexer
     {
         soul::lexer::ClassMap<Char>* classmap = lexer.GetClassMap();
         std::int32_t cls = classmap->GetClass(chr);
+        #ifdef DEBUG_LEXER
+        std::cout << "CHAR=" << util::CharStr(chr) << "\n";
+        std::cout << "CLASS=" << cls << "\n";
+        std::cout << "STATE=" << state << "\n";
+        #endif
         switch (state)
         {
             case 0:
@@ -2168,14 +2173,14 @@ struct IntermediateLexer
 template<typename Char>
 soul::lexer::ClassMap<Char>* GetClassMap()
 {
-    static std::unique_ptr<soul::lexer::ClassMap<Char>> classmap(soul::lexer::MakeClassMap<Char>("otava.intermediate.lexer.classmap"));
+    static std::unique_ptr<soul::lexer::ClassMap<Char>> classmap(soul::lexer::MakeClassMap<Char>("otava_intermediate_lexer_classmap"));
     return classmap.get();
 }
 
 template<typename Char>
 soul::lexer::ClassMap<Char>* GetClassMap(const std::string& moduleFileName, util::ResourceFlags resourceFlags)
 {
-    static std::unique_ptr<soul::lexer::ClassMap<Char>> classmap(soul::lexer::MakeClassMap<Char>(moduleFileName, "otava.intermediate.lexer.classmap", resourceFlags));
+    static std::unique_ptr<soul::lexer::ClassMap<Char>> classmap(soul::lexer::MakeClassMap<Char>(moduleFileName, "otava_intermediate_lexer_classmap", resourceFlags));
     return classmap.get();
 }
 

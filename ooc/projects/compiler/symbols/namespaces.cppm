@@ -8,6 +8,7 @@ export module otava.symbols.namespaces;
 import std;
 import otava.symbols.id;
 import otava.symbols.container_symbol;
+import otava.symbols.symbol;
 import otava.symbols.scope;
 import otava.ast.node;
 
@@ -19,8 +20,12 @@ public:
     NamespaceSymbol(Module* module_, SymbolId id_);
     NamespaceSymbol(Module* module_, SymbolId id_, const std::string& name_);
     bool IsValidDeclarationScope(ScopeKind scopeKind) const noexcept override;
+    inline int GetNsIndex() const noexcept { return nsIndex; }
+    inline void SetNsIndex(int index_) noexcept { nsIndex = index_; }
+    void Write(Writer& writer) override;
+    void Read(Reader& reader) override;
 private:
-    bool expanded;
+    int nsIndex;
 };
 
 void BeginNamespace(otava::ast::Node* node, Context* context);

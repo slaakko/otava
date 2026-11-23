@@ -60,8 +60,11 @@ template<typename T, typename Op>
 Value* EvaluateIntegerBinaryOperator(ValueKind commonValueKind, FundamentalTypeValue<T>* left, FundamentalTypeValue<T>* right, Op op, Context* context)
 {
     if (!left || !right) return nullptr;
-    Value* result = context->GetEvaluationContext()->GetIntegerValue(static_cast<std::uint64_t>(op(left->GetValue(), 
-        right->GetValue())), GetValueType(commonValueKind, context), context);
+    T leftVal = left->GetValue();
+    T rightVal = right->GetValue();
+    T resultVal = op(leftVal, rightVal);
+    std::uint64_t value = static_cast<std::uint64_t>(resultVal);
+    Value* result = context->GetEvaluationContext()->GetIntegerValue(value, GetValueType(commonValueKind, context), context);
     return result;
 }
 
@@ -69,8 +72,11 @@ template<typename T, typename Op>
 Value* EvaluateFloatingBinaryOperator(ValueKind commonValueKind, FundamentalTypeValue<T>* left, FundamentalTypeValue<T>* right, Op op, Context* context)
 {
     if (!left || !right) return nullptr;
-    Value* result = context->GetEvaluationContext()->GetFloatingValue(static_cast<double>(op(left->GetValue(),
-        right->GetValue())), GetValueType(commonValueKind, context), context);
+    T leftVal = left->GetValue();
+    T rightVal = right->GetValue();
+    T resultVal = op(leftVal, rightVal);
+    double value = static_cast<double>(resultVal);
+    Value* result = context->GetEvaluationContext()->GetFloatingValue(value, GetValueType(commonValueKind, context), context);
     return result;
 }
 
@@ -1756,7 +1762,9 @@ void Evaluator::Visit(otava::ast::BinaryExprNode& node)
 {
     if (error) return;
     otava::ast::NodeKind op = node.Op()->Kind();
-    EvaluateBinOp(op, node.Left(), node.Right());
+    otava::ast::Node* left = node.Left();
+    otava::ast::Node* right = node.Right();
+    EvaluateBinOp(op, left, right);
     if (value)
     {
         return;

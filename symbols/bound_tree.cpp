@@ -2373,6 +2373,10 @@ void BoundMemberExprNode::ModifyTypes(const soul::ast::FullSpan& fullSpan, Conte
     member->ModifyTypes(fullSpan, context);
 }
 
+ClassConstructorCallData::ClassConstructorCallData() : callsClassConstructor(false), cls(nullptr), firstArg(nullptr), destructor(nullptr)
+{
+}
+
 BoundFunctionCallNode::BoundFunctionCallNode(FunctionSymbol* functionSymbol_, const soul::ast::FullSpan& fullSpan_, TypeSymbol* type_) noexcept :
     BoundExpressionNode(BoundNodeKind::boundFunctionCallNode, fullSpan_, type_), functionSymbol(functionSymbol_)
 {
@@ -2495,18 +2499,23 @@ BoundExpressionNode* BoundFunctionCallNode::Clone() const
     return clone;
 }
 
-bool BoundFunctionCallNode::CallsClassConstructor(ClassTypeSymbol*& cls, BoundExpressionNode*& firstArg, FunctionDefinitionSymbol*& destructor) const noexcept
+ClassConstructorCallData BoundFunctionCallNode::ClassConstructorCall() const noexcept
 {
-    if (functionSymbol->GetFunctionKind() != otava::symbols::FunctionKind::constructor) return false;
-    if (args.empty()) return false;
-    firstArg = args[0].get();
-    if (!firstArg->IsBoundAddressOfNode()) return false;
+    ClassConstructorCallData data;
+    if (functionSymbol->GetFunctionKind() != otava::symbols::FunctionKind::constructor) return data;
+    if (args.empty()) return data;
+    BoundExpressionNode* firstArg = args[0].get();
+    if (!firstArg->IsBoundAddressOfNode()) return data;
     BoundAddressOfNode* addrOf = static_cast<BoundAddressOfNode*>(firstArg);
     TypeSymbol* subjectType = addrOf->Subject()->GetType();
-    if (!subjectType->IsClassTypeSymbol()) return false;
-    cls = static_cast<ClassTypeSymbol*>(subjectType);
-    destructor = functionSymbol->Destructor();
-    return true;
+    if (!subjectType->IsClassTypeSymbol()) return data;
+    ClassTypeSymbol* cls = static_cast<ClassTypeSymbol*>(subjectType);
+    FunctionDefinitionSymbol* destructor = functionSymbol->Destructor();
+    data.callsClassConstructor = true;
+    data.firstArg = firstArg;
+    data.cls = cls;
+    data.destructor = destructor;
+    return data;
 }
 
 bool BoundFunctionCallNode::IsNoReturnFunctionCall() const noexcept

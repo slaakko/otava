@@ -275,16 +275,6 @@ TypeSymbol* ClassTypeSymbol::Specialization(Context* context) const
 void ClassTypeSymbol::SetSpecialization(TypeSymbol* specialization_, Context* context) noexcept
 {
     specialization = specialization_;
-/*
-    if (specialization)
-    {
-        context->GetSymbolTable()->MapType(specialization);
-        if (specialization->IsClassTemplateSpecializationSymbol())
-        {
-            context->GetSymbolTable()->MapClassTemplateSpecialization(static_cast<ClassTemplateSpecializationSymbol*>(specialization));
-        }
-    }
-*/
 }
 
 bool ClassTypeSymbol::IsExplicitSpecialization(Context* context) const noexcept
@@ -1042,12 +1032,27 @@ void ClassTypeSymbol::Write(Writer& writer)
     {
         writer.GetBinaryStreamWriter().Write(ToUnderlying(zeroSymbolId));
     }
+    Cardinality nm = Cardinality(memFnDefSymbolMap.size());
+    writer.GetBinaryStreamWriter().Write(ToUnderlying(nm));
+    for (const auto& m : memFnDefSymbolMap)
+    {
+        std::int32_t index = m.first;
+        FunctionSymbol* fn = m.second;
+        if (fn->GetModule() != GetModule())
+        {
+            GetModule()->GetSymbolTable()->AddImportedSymbol(fn->Id(), fn->GetModule());
+        }
+        std::uint64_t id = ToUnderlying(fn->Id());
+        writer.GetBinaryStreamWriter().Write(index);
+        writer.GetBinaryStreamWriter().Write(id);
+    }
     writer.GetBinaryStreamWriter().Write(nextMemFnDefIndex);
     writer.GetBinaryStreamWriter().Write(ToUnderlying(irId));
 }
 
 void ClassTypeSymbol::Read(Reader& reader)
 {
+    reader.CurrentReader().SetStartOffset(reader.CurrentReader().CurrentOffset());
     TypeSymbol::Read(reader);
     flags = ClassTypeSymbolFlags(reader.CurrentReader().ReadByte());
     classKind = ClassKind(reader.CurrentReader().ReadByte());
@@ -1100,6 +1105,13 @@ void ClassTypeSymbol::Read(Reader& reader)
     }
     vtabNameOffset = StringOffset(reader.CurrentReader().ReadUInt());
     specializationId = SymbolId(reader.CurrentReader().ReadULong());
+    Cardinality nm = Cardinality(reader.CurrentReader().ReadUInt());
+    for (Index i = Index(0); i < ToIndex(nm); ++i)
+    {
+        std::int32_t index = reader.CurrentReader().ReadInt();
+        SymbolId fnId = SymbolId(reader.CurrentReader().ReadULong());
+        memFnDefSymbolIdMap[index] = fnId;
+    }
     nextMemFnDefIndex = reader.CurrentReader().ReadInt();
     irId = SymbolId(reader.CurrentReader().ReadULong());
 }

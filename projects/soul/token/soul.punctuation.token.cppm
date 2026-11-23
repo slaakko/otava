@@ -1,5 +1,5 @@
 
-// this file has been automatically generated from 'D:/work/otava/projects/soul/token/soul.punctuation.token' using soul lexer generator version 0.3.1
+// this file has been automatically generated from 'D:/work/otava/projects/soul/token/soul.punctuation.token' using soul lexer generator version 0.3.6
 
 export module soul.punctuation.token;
 

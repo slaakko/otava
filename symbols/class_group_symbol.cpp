@@ -268,8 +268,8 @@ const std::vector<ClassTypeSymbol*>& ClassGroupSymbol::Classes(Symbol* parent, C
         {
             parentContainerNames = GetContainerNames(parent, context);
         }
-        std::vector<Module*> modules = context->GetModule()->ImportExportModules(context);
-        for (Module* module : modules)
+        std::vector<Module*> importedModules = context->GetModule()->ImportExportModules(context);
+        for (Module* module : importedModules)
         {
             context->AddModule(module);
             Scope* globalNsScope = module->GetSymbolTable()->GetGlobalNs(context)->GetScope();

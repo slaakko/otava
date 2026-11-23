@@ -1,2 +1,2 @@
 @echo off
-ospg -vox re.spg
+oospg -vox re.spg

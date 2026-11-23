@@ -461,6 +461,11 @@ void SymbolTable::BeginNamespace(const std::string& name, otava::ast::Node* node
             }
         }
         NamespaceSymbol* namespaceSymbol = new NamespaceSymbol(GetModule(), context->GetNextSymbolId(SymbolKind::namespaceSymbol), name);
+        if (currentScope->GetSymbol()->IsNamespaceSymbol())
+        {
+            NamespaceSymbol* parentNs = static_cast<NamespaceSymbol*>(currentScope->GetSymbol());
+            namespaceSymbol->SetNsIndex(parentNs->GetNsIndex() + 1);
+        }
         GetModule()->AddNamespaceId(namespaceSymbol->Id());
         namespaceSymbol->SetFullSpan(fullSpan);
         if (node)
@@ -1599,6 +1604,7 @@ void SymbolTable::Init(Context* context)
     if (!readOnly)
     {
         globalNs.reset(new NamespaceSymbol(GetModule(), context->GetNextSymbolId(SymbolKind::namespaceSymbol), std::string()));
+        globalNs->SetNsIndex(0);
         GetModule()->AddNamespaceId(globalNs->Id());
         currentScope = globalNs->GetScope();
         currentScope->SetGlobal();

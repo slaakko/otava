@@ -864,6 +864,11 @@ NamespaceSymbol* ContainerScope::GetOrInsertNamespace(const std::string& name, c
         }
     }
     NamespaceSymbol* ns = new NamespaceSymbol(GetModule(), context->GetNextSymbolId(SymbolKind::namespaceSymbol), name);
+    if (containerSymbol->IsNamespaceSymbol())
+    {
+        NamespaceSymbol* parentNs = static_cast<NamespaceSymbol*>(containerSymbol);
+        ns->SetNsIndex(parentNs->GetNsIndex() + 1);
+    }
     context->GetModule()->AddNamespaceId(ns->Id());
     AddSymbol(ns, fullSpan, context);
     return ns;

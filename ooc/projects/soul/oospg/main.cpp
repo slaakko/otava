@@ -7,7 +7,7 @@ import util;
 
 std::string Version()
 {
-    return "0.3.3";
+    return "0.3.6";
 }
 
 void PrintHelp()

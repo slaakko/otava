@@ -1,5 +1,5 @@
 
-// this file has been automatically generated from 'D:/work/otava/projects/compiler/build/solution.token' using soul lexer generator version 0.3.1
+// this file has been automatically generated from 'D:/work/otava/projects/compiler/build/solution.token' using soul lexer generator version 0.3.6
 
 export module otava.build.solution_token;
 

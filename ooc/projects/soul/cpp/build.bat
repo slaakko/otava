@@ -1,2 +1,2 @@
 @echo off
-ospg -vox cpp_parsers.spg
+oospg -vox cpp_parsers.spg

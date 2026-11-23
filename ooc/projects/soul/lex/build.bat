@@ -1,4 +1,4 @@
 @echo off
-oslg -v re.slg
-oslg -v slg.slg
-oslg -v spg.slg
+ooslg -v re.slg
+ooslg -v slg.slg
+ooslg -v spg.slg

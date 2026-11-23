@@ -9,18 +9,20 @@ import otava.symbols.context;
 import otava.symbols.exception;
 import otava.symbols.modules;
 import otava.symbols.symbol_table;
+import otava.symbols.writer;
+import otava.symbols.reader;
 import otava.ast.visitor;
 import otava.ast.identifier;
 
 namespace otava::symbols {
 
-NamespaceSymbol::NamespaceSymbol(Module* module_, SymbolId id_) : ContainerSymbol(module_, id_), expanded(false)
+NamespaceSymbol::NamespaceSymbol(Module* module_, SymbolId id_) : ContainerSymbol(module_, id_), nsIndex(-1)
 {
     GetScope()->SetKind(ScopeKind::namespaceScope);
 }
 
 NamespaceSymbol::NamespaceSymbol(Module* module_, SymbolId id_, const std::string& name_) :
-    ContainerSymbol(module_, id_, name_), expanded(false)
+    ContainerSymbol(module_, id_, name_), nsIndex(-1)
 {
     GetScope()->SetKind(ScopeKind::namespaceScope);
 }
@@ -32,6 +34,18 @@ bool NamespaceSymbol::IsValidDeclarationScope(ScopeKind scopeKind) const noexcep
     case ScopeKind::namespaceScope: return true;
     }
     return false;
+}
+
+void NamespaceSymbol::Write(Writer& writer)
+{
+    ContainerSymbol::Write(writer);
+    writer.GetBinaryStreamWriter().Write(nsIndex);
+}
+
+void NamespaceSymbol::Read(Reader& reader)
+{
+    ContainerSymbol::Read(reader);
+    nsIndex = reader.CurrentReader().ReadInt();
 }
 
 class NamespaceCreator : public otava::ast::DefaultVisitor

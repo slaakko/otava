@@ -27,7 +27,7 @@ import util.time;
 
 std::string Version()
 {
-    return "0.3.5";
+    return "0.3.6";
 }
 
 void PrintHelp()

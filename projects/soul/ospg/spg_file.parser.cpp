@@ -1,5 +1,5 @@
 
-// this file has been automatically generated from 'D:/work/otava/projects/soul/ospg/spg_file.parser' using soul parser generator ospg version 0.3.4
+// this file has been automatically generated from 'D:/work/otava/projects/soul/ospg/spg_file.parser' using soul parser generator ospg version 0.3.6
 
 module soul.spg.spg.file.parser;
 

@@ -222,7 +222,7 @@ void ScanDependencies(Project* project, std::int32_t fileId, bool implementation
     lexer.SetRuleNameMapPtr(otava::parser::spg::rules::GetRuleNameMapPtr());
     context->SetLexer(&lexer);
     context->SetCurrentProject(project);
-    if (project->HasDefine("WARNINIGS"))
+    if (project->HasDefine("WARNINGS"))
     {
         context->SetFlag(otava::symbols::ContextFlags::warnings);
     }
@@ -439,7 +439,7 @@ void BuildSequentially(Project* project, const std::string& config, int optLevel
     moduleContext.SetOptLevel(optLevel);
     moduleContext.SetOptFn(optFn);
     moduleContext.SetCurrentProject(project);
-    if (project->HasDefine("WARNINIGS"))
+    if (project->HasDefine("WARNINGS"))
     {
         moduleContext.SetFlag(otava::symbols::ContextFlags::warnings);
     }
@@ -512,7 +512,7 @@ void BuildSequentially(Project* project, const std::string& config, int optLevel
             {
                 context->SetReleaseConfig();
             }
-            if (project->HasDefine("WARNINIGS"))
+            if (project->HasDefine("WARNINGS"))
             {
                 context->SetFlag(otava::symbols::ContextFlags::warnings);
             }
@@ -666,7 +666,7 @@ void BuildSequentially(Project* project, const std::string& config, int optLevel
         {
             context->SetReleaseConfig();
         }
-        if (project->HasDefine("WARNINIGS"))
+        if (project->HasDefine("WARNINGS"))
         {
             context->SetFlag(otava::symbols::ContextFlags::warnings);
         }
@@ -767,7 +767,7 @@ void BuildSequentially(Project* project, const std::string& config, int optLevel
         otava::symbols::Context mainUnitContext;
         mainUnitContext.SetModuleMapper(&moduleMapper);
         mainUnitContext.SetSkipInvokeCheckingSet(skipInvokeSettingSet);
-        if (project->HasDefine("WARNINIGS"))
+        if (project->HasDefine("WARNINGS"))
         {
             mainUnitContext.SetFlag(otava::symbols::ContextFlags::warnings);
         }

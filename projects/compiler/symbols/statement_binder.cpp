@@ -2058,14 +2058,12 @@ void StatementBinder::Visit(otava::ast::SimpleDeclarationNode& node)
                 context->PopNodeId();
                 constructorCall->SetSource(node.Clone());
                 std::unique_ptr<BoundConstructionStatementNode> boundConstructionStatement;
-                otava::symbols::ClassTypeSymbol* cls = nullptr;
-                BoundExpressionNode* firstArg = nullptr;
-                FunctionDefinitionSymbol* destructor = nullptr;
-                if (constructorCall->CallsClassConstructor(cls, firstArg, destructor))
+                ClassConstructorCallData data = constructorCall->ClassConstructorCall();
+                if (data.callsClassConstructor)
                 {
                     boundConstructionStatement.reset(new BoundConstructionStatementNode(fullSpan, constructorCall.release()));
                     boundConstructionStatement->SetVariable(variable);
-                    otava::symbols::BoundFunctionCallNode* destructorCall = MakeDestructorCall(cls, firstArg, destructor, fullSpan, context);
+                    otava::symbols::BoundFunctionCallNode* destructorCall = MakeDestructorCall(data.cls, data.firstArg, data.destructor, fullSpan, context);
                     if (destructorCall)
                     {
                         if (!context->GetFlag(ContextFlags::invoke | ContextFlags::tryCatch))
@@ -2582,7 +2580,7 @@ FunctionDefinitionSymbol* BindFunction(otava::ast::Node* functionDefinitionNode,
     StatementBinder binder(context, functionDefinitionSymbol);
     context->PushStatementBinder(&binder);
     GenerateEnterFunctionCode(functionDefinitionNode, functionDefinitionSymbol, context);
-    BindingSetter bindingSetter(context);
+    BindingSetter bindingSetter(context, true);
     functionDefinitionNode->Accept(binder);
     bindingSetter.Reset();
     functionDefinitionSymbol = binder.GetFunctionDefinitionSymbol();
