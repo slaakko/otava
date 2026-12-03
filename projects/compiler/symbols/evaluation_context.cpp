@@ -110,9 +110,9 @@ void EvaluationContext::Init(Context* context)
 
 void EvaluationContext::Write(Writer& writer, Context* context)
 {
-    trueValue->Write(writer);
-    falseValue->Write(writer);
-    nullPtrValue->Write(writer);
+    writer.Write(trueValue.get());
+    writer.Write(falseValue.get());
+    writer.Write(nullPtrValue);
     for (const auto& value : values)
     {
         if (value->IsSerializableValue())
@@ -120,19 +120,6 @@ void EvaluationContext::Write(Writer& writer, Context* context)
             writer.Write(value.get());
         }
     }
-}
-
-void EvaluationContext::Read(Reader& reader, Context* context)
-{
-    trueValue.reset(new BoolValue(module, true, context));
-    trueValue->Read(reader);
-    MapValue(trueValue.get());
-    falseValue.reset(new BoolValue(module, false, context));
-    falseValue->Read(reader);
-    MapValue(falseValue.get());
-    nullPtrValue = new NullPtrValue(module, context);
-    nullPtrValue->Read(reader);
-    MapValue(nullPtrValue);
 }
 
 BoolValue* EvaluationContext::GetBoolValue(bool value)

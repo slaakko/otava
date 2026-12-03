@@ -1,4 +1,4 @@
-// this file has been automatically generated from 'D:/work/otava/projects/soul/lex/re.lexer' using soul lexer generator oslg version 0.3.6
+// this file has been automatically generated from 'D:/work/otava/projects/soul/lex/re.lexer' using soul lexer generator oslg version 0.3.7
 
 module soul.lex.re;
 

@@ -1,4 +1,4 @@
-// this file has been automatically generated from 'D:/work/otava/projects/compiler/build/solution.lexer' using soul lexer generator oslg version 0.3.6
+// this file has been automatically generated from 'D:/work/otava/projects/compiler/build/solution.lexer' using soul lexer generator oslg version 0.3.7
 
 export module otava.build.solution_lexer;
 
@@ -14,6 +14,7 @@ import soul.ast.common;
 import util.binary_resource_ptr;
 import util.system;
 import util.path;
+import util.unicode;
 import otava.build.solution_token;
 
 export namespace otava::build::solution_lexer {

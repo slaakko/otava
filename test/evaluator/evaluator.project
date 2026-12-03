@@ -1,0 +1,3 @@
+project evaluator;
+target=program;
+source <main.cpp>;

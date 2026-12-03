@@ -6661,7 +6661,7 @@ soul::parser::Match ExpressionParser<LexerT>::PostfixExpression(LexerT& lexer, o
                                                 if (match.hit)
                                                 {
                                                     span = lexer.GetSpan(pos);
-                                                    expr.reset(new otava::ast::InvokeExprNode(span, lexer.File(), simpleTypeSpecifier2.release()));
+                                                    expr.reset(new otava::ast::InvokeExprNode(span, lexer.File(), typenameSpecifier2.release()));
                                                 }
                                                 *parentMatch42 = match;
                                             }

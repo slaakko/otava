@@ -57,7 +57,6 @@ public:
     inline Module* GetModule() const noexcept { return module; }
     void Init(Context* context);
     void Write(Writer& writer, Context* context);
-    void Read(Reader& reader, Context* context);
     inline bool IsReadOnly() const noexcept { return readOnly; }
     BoolValue* GetBoolValue(bool value);
     Value* GetIntegerValue(std::uint64_t value, TypeSymbol* type, Context* context);

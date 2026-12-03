@@ -544,6 +544,7 @@ void WriteLexer(soul::ast::re::LexerContext& lexerContext, soul::ast::slg::SlgFi
     interfaceFormatter.WriteLine("import util.binary_resource_ptr;");
     interfaceFormatter.WriteLine("import util.system;");
     interfaceFormatter.WriteLine("import util.path;");
+    interfaceFormatter.WriteLine("import util.unicode;");
     for (const auto& imprt : lexerFile->Imports())
     {
         soul::ast::common::Collection* collection = slgFile->GetCollection(imprt->ModuleName());

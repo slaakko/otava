@@ -1,2 +1,2 @@
 @echo off
-ospg -vox otava.spg
+oospg -vox otava.spg

@@ -605,11 +605,12 @@ bool ValueLess(Value* left, Value* right, Context* context)
     return false;
 }
 
-BoolValue::BoolValue(Module* module_, SymbolId id_) : Value(module_, id_), value(false)
+BoolValue::BoolValue(Module* module_, SymbolId id_) : Value(module_, id_, "false"), value(false)
 {
 }
 
-BoolValue::BoolValue(Module* module_, bool value_, Context* context) : Value(module_, context->GetNextSymbolId(SymbolKind::boolValueSymbol)), value(value_)
+BoolValue::BoolValue(Module* module_, bool value_, Context* context) : 
+    Value(module_, context->GetNextSymbolId(SymbolKind::boolValueSymbol), value_ ? "true" : "false"), value(value_)
 {
 }
 

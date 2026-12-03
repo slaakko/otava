@@ -1,2 +1,2 @@
 @echo off
-oslg -v otava.slg
+ooslg -v otava.slg

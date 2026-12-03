@@ -40,4 +40,35 @@ struct iter_value_type<T*>
 template<typename T>
 using iter_value_t = typename iter_value_type<T>::type;
 
+template<bool C, typename T, typename F>
+struct conditional
+{
+    using type = T;
+};
+
+template<typename T, typename F>
+struct conditional<false, T, F>
+{
+    using type = F;
+};
+
+template<bool C, typename T, typename F>
+using conditional_t = typename conditional<C, T, F>::type;
+
+template<int v>
+struct int2type
+{
+    enum { value = v };
+};
+
+template<typename T>
+struct type2type
+{
+    using original_type = T;
+};
+
+class null_type {};
+
+struct empty_type {};
+
 } // namespace std

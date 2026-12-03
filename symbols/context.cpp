@@ -46,7 +46,7 @@ Context::Context() :
     conditionVariableSerial(0), streamInitVarSerial(0), instantiationQueue(nullptr), switchCondType(nullptr), declaredInitializerType(nullptr),
     parentStatementIndex(-1), scope(nullptr), fnNsScope(nullptr), templateModule(nullptr), templateScope(nullptr), inlineModule(nullptr), inlineScope(nullptr),
     hasException(false), initializer(nullptr), incompleteClassesCompleted(false), hasUnresolvedForwardDeclaration(false), temporaryAction(TemporaryAction::none),
-    evaluating(false), binding(false), compoundLevel(-1), skipInvokeCheckingSet(nullptr)
+    evaluating(false), binding(false), compoundLevel(-1), skipInvokeCheckingSet(nullptr), templateArgs(nullptr)
 {
 }
 
@@ -672,6 +672,18 @@ void Context::SetSkipInvokeChecking(FunctionDefinitionSymbol* fn, const std::str
     {
         fn->SetSkipInvokeChecking();
     }
+}
+
+void Context::PushTemplateArgs(std::vector<Symbol*>* templateArgs_)
+{
+    templateArgsStack.push(templateArgs);
+    templateArgs = templateArgs_;
+}
+
+void Context::PopTemplateArgs()
+{
+    templateArgs = templateArgsStack.top();
+    templateArgsStack.pop();
 }
 
 } // namespace otava::symbols

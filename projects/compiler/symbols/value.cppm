@@ -62,6 +62,7 @@ public:
     std::string Rep() const { return Name(); }
     virtual std::string ToString() const { return Rep(); }
     virtual std::string Val() const = 0;
+    std::string FullName(Context* context) const override { return Val(); }
     TypeSymbol* GetType(Context* context) const;
     void SetType(TypeSymbol* type_, Context* context) noexcept;
     TypeSymbol* GetInterfaceType(Context* context) const;
@@ -88,6 +89,10 @@ public:
     BoolValue* ToBoolValue(Context* context) override;
     std::string Val() const override;
     Value* Clone(Context* context) const override;
+    std::uint64_t GetIntegerValue() const noexcept override
+    {
+        return static_cast<std::uint64_t>(value);
+    }
     otava::intermediate::Value* IrValue(Emitter& emitter, const soul::ast::FullSpan& fullSpan, Context* context) override;
     inline bool GetValue() const noexcept { return value; }
     inline void SetValue(bool value_) noexcept { value = value_; }

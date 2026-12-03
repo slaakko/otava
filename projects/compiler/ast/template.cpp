@@ -216,11 +216,6 @@ void TemplateIdNode::Read(Reader& reader)
     templateName.reset(reader.ReadNode());
 }
 
-void TemplateIdNode::SetTemplateArgKinds(const std::vector<bool>& templateArgKinds_)
-{
-    templateArgKinds = templateArgKinds_;
-}
-
 std::string TemplateIdNode::Str() const
 {
     std::string str = templateName->Str();

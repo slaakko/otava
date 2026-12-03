@@ -1052,7 +1052,6 @@ void ClassTypeSymbol::Write(Writer& writer)
 
 void ClassTypeSymbol::Read(Reader& reader)
 {
-    reader.CurrentReader().SetStartOffset(reader.CurrentReader().CurrentOffset());
     TypeSymbol::Read(reader);
     flags = ClassTypeSymbolFlags(reader.CurrentReader().ReadByte());
     classKind = ClassKind(reader.CurrentReader().ReadByte());

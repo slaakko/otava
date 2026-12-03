@@ -730,7 +730,7 @@ void SymbolTable::RemoveTemplateDeclaration(Context* context)
 }
 
 void SymbolTable::AddTemplateParameter(const std::string& name, otava::ast::Node* node, Symbol* constraint, int index,
-    ParameterSymbol* parameter, otava::ast::Node* defaultTemplateArgNode, Context* context)
+    ParameterSymbol* parameter, otava::ast::Node* defaultTemplateArgNode, bool isPack, Context* context)
 {
     soul::ast::FullSpan fullSpan;
     if (node)

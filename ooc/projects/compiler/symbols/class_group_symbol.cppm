@@ -53,6 +53,7 @@ public:
     void Write(Writer& writer) override;
     void Read(Reader& reader) override;
     bool IsExportSymbol(Context* context) const noexcept override;
+    ClassTypeSymbol* GetPrimaryClassTemplate(Context* context) const noexcept;
 private:
     mutable std::vector<ClassTypeSymbol*> classes;
     mutable std::vector<SymbolId> classIds;

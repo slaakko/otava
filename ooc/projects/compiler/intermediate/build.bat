@@ -1,3 +1,3 @@
 @echo off
-oslg -v intermediate.slg
-ospg -vox intermediate.spg
+ooslg -v intermediate.slg
+oospg -vox intermediate.spg

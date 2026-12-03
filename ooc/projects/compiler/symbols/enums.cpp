@@ -206,7 +206,14 @@ void EnumConstantSymbol::Write(Writer& writer)
 {
     Symbol::Write(writer);
     writer.GetBinaryStreamWriter().Write(ToUnderlying(enumType->Id()));
-    writer.GetBinaryStreamWriter().Write(ToUnderlying(value->Id()));
+    if (value)
+    {
+        writer.GetBinaryStreamWriter().Write(ToUnderlying(value->Id()));
+    }
+    else
+    {
+        writer.GetBinaryStreamWriter().Write(ToUnderlying(zeroSymbolId));
+    }
 }
 
 void EnumConstantSymbol::Read(Reader& reader)

@@ -1,5 +1,5 @@
 
-// this file has been automatically generated from 'D:/work/otava/projects/soul/token/soul.cpp.token' using soul lexer generator version 0.3.6
+// this file has been automatically generated from 'D:/work/otava/projects/soul/token/soul.cpp.token' using soul lexer generator version 0.3.7
 
 export module soul.cpp.token;
 

@@ -1,4 +1,4 @@
-// this file has been automatically generated from 'D:/work/otava/projects/soul/lex/re.lexer' using soul lexer generator oslg version 0.3.6
+// this file has been automatically generated from 'D:/work/otava/projects/soul/lex/re.lexer' using soul lexer generator oslg version 0.3.7
 
 export module soul.lex.re;
 
@@ -14,6 +14,7 @@ import soul.ast.common;
 import util.binary_resource_ptr;
 import util.system;
 import util.path;
+import util.unicode;
 import soul.cpp.token;
 import soul.cpp.op.token;
 import soul.punctuation.token;

@@ -129,7 +129,8 @@ FunctionSymbol* InstantiateMemFnOfClassTemplate(FunctionSymbol* memFn,
     const soul::ast::FullSpan& fullSpan, Context* context);
 CompoundTypeSymbol* GetCompoundSpecializationArgType(TypeSymbol* specialization, Index index, Context* context) noexcept;
 ClassTemplateSpecializationSymbol* GetClassTemplateSpecializationArgType(TypeSymbol* specialization, Index index, Context* context) noexcept;
-TypeSymbol* GetSpecializationArgType(TypeSymbol* specialization, Index index, Context* context);
+Cardinality GetSpecializationArgCount(TypeSymbol* specialization, Context* context);
+Symbol* GetSpecializationArg(TypeSymbol* specialization, Index index, Context* context);
 void InstantiateDestructor(ClassTemplateSpecializationSymbol* specialization, const soul::ast::FullSpan& fullSpan, Context* context);
 
 } // namespace otava::symbol

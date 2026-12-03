@@ -316,8 +316,8 @@ struct ParentScopeCleaner
 
 struct ParentScopeAdder
 {
-    ParentScopeAdder(Scope* scope_, Scope* parentScope) : scope(scope_) { scope->PushParentScope(parentScope); }
-    ~ParentScopeAdder() { scope->PopParentScope(); }
+    ParentScopeAdder(Scope* scope_, Scope* parentScope) : scope(scope_) { if (parentScope != scope) scope->PushParentScope(parentScope); else scope = nullptr; }
+    ~ParentScopeAdder() { if (scope) scope->PopParentScope(); }
     Scope* scope;
 };
 

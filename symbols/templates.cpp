@@ -17,6 +17,7 @@ import otava.symbols.modules;
 import otava.symbols.scope;
 import otava.symbols.specialization;
 import otava.symbols.symbol;
+import otava.symbols.type_resolver;
 import otava.symbols.variable_symbol;
 import otava.symbols.writer;
 import otava.symbols.reader;
@@ -33,19 +34,19 @@ TypenameConstraintSymbol::TypenameConstraintSymbol(Module* module_, SymbolId id_
 }
 
 TemplateParameterSymbol::TemplateParameterSymbol(Module* module_, SymbolId id_) :
-    TypeSymbol(module_, id_), defaultTemplateArgNode(nullptr), parameterSymbol(nullptr), parameterSymbolId(zeroSymbolId), index(-1)
+    TypeSymbol(module_, id_), defaultTemplateArgNode(nullptr), parameterSymbol(nullptr), parameterSymbolId(zeroSymbolId), index(-1), pack(false)
 {
 }
 
 TemplateParameterSymbol::TemplateParameterSymbol(Module* module_, SymbolId id_, const std::string& name_) :
-    TypeSymbol(module_, id_, name_), defaultTemplateArgNode(nullptr), parameterSymbol(nullptr), parameterSymbolId(zeroSymbolId), index(-1)
+    TypeSymbol(module_, id_, name_), defaultTemplateArgNode(nullptr), parameterSymbol(nullptr), parameterSymbolId(zeroSymbolId), index(-1), pack(false)
 {
 }
 
 int TemplateParameterSymbol::AddSymbol(Symbol* symbol, const soul::ast::FullSpan& fullSpan, Context* context)
 {
     int index = TypeSymbol::AddSymbol(symbol, fullSpan, context);
-    if (symbol->IsTemplateParameterSymbol())
+    if (symbol->IsParameterSymbol())
     {
         parameterSymbol = static_cast<ParameterSymbol*>(symbol);
     }
@@ -73,6 +74,7 @@ void TemplateParameterSymbol::Write(Writer& writer)
         writer.GetBinaryStreamWriter().Write(ToUnderlying(zeroSymbolId));
     }
     writer.GetBinaryStreamWriter().Write(index);
+    writer.GetBinaryStreamWriter().Write(pack);
 }
 
 void TemplateParameterSymbol::Read(Reader& reader)
@@ -82,6 +84,7 @@ void TemplateParameterSymbol::Read(Reader& reader)
     reader.CurrentReader().Skip(ToUnderlying(astNodeHeader.nodeLength));
     parameterSymbolId = SymbolId(reader.CurrentReader().ReadULong());
     index = reader.CurrentReader().ReadInt();
+    pack = reader.CurrentReader().ReadBool();
 }
 
 ParameterSymbol* TemplateParameterSymbol::GetParameterSymbol(Context* context) const
@@ -211,6 +214,16 @@ Cardinality TemplateDeclarationSymbol::Arity() const
     return Cardinality(templateParameters.size());
 }
 
+bool TemplateDeclarationSymbol::ContainsPack(Context* context) const 
+{
+    const std::vector<TemplateParameterSymbol*>& templateParams = TemplateParameters(context);
+    for (TemplateParameterSymbol* tps : templateParams)
+    {
+        if (tps->IsPack()) return true;
+    }
+    return false;
+}
+
 void BeginTemplateDeclaration(otava::ast::Node* node, Context* context)
 {
     context->GetSymbolTable()->BeginTemplateDeclaration(node, context);
@@ -272,7 +285,7 @@ void TemplateParameterCreator::Visit(otava::ast::TypeParameterNode& node)
     {
         defaultTemplateArgNode = node.TypeId();
     }
-    context->GetSymbolTable()->AddTemplateParameter(templateParamName, &node, constraint, index, nullptr, defaultTemplateArgNode, context);
+    context->GetSymbolTable()->AddTemplateParameter(templateParamName, &node, constraint, index, nullptr, defaultTemplateArgNode, node.IsPack(),  context);
 }
 
 void TemplateParameterCreator::Visit(otava::ast::TypenameNode& node)
@@ -301,7 +314,7 @@ void TemplateParameterCreator::Visit(otava::ast::ParameterNode& node)
         ParameterSymbol* parameter = new ParameterSymbol(context->GetModule(), context->GetNextSymbolId(SymbolKind::parameterSymbol), templateParamName);
         parameter->SetType(type, context);
         parameter->SetDefaultValue(node.Initializer());
-        context->GetSymbolTable()->AddTemplateParameter(templateParamName, &node, nullptr, index, parameter, nullptr, context);
+        context->GetSymbolTable()->AddTemplateParameter(templateParamName, &node, nullptr, index, parameter, nullptr, false, context);
     }
     else
     {
@@ -323,9 +336,46 @@ void AddTemplateParameter(otava::ast::Node* templateParameterNode, int index, Co
     templateParameterNode->Accept(creator);
 }
 
-bool TemplateArgCanBeTypeId(otava::ast::Node* templateIdNode, int index)
+bool TemplateArgCanBeTypeId(otava::ast::Node* templateIdNode, int index, Context* context)
 {
-    return true; // TODO
+    if (templateIdNode->IsTemplateIdNode())
+    {
+        otava::ast::TemplateIdNode* tidNode = static_cast<otava::ast::TemplateIdNode*>(templateIdNode);
+        otava::ast::Node* templateNameNode = tidNode->TemplateName();
+        TypeSymbol* type = ResolveType(templateNameNode, DeclarationFlags::none, context, TypeResolverFlags::dontThrow);
+        if (type)
+        {
+            if (type->IsClassGroupTypeSymbol())
+            {
+                ClassGroupTypeSymbol* classGroupType = static_cast<ClassGroupTypeSymbol*>(type);
+                ClassGroupSymbol* classGroup = classGroupType->GetClassGroup();
+                type = classGroup->GetPrimaryClassTemplate(context);
+                if (!type)
+                {
+                    return true;
+                }
+            }
+            if (type->IsClassTypeSymbol())
+            {
+                ClassTypeSymbol* classType = static_cast<ClassTypeSymbol*>(type);
+                TemplateDeclarationSymbol* templateDeclationSymbol = classType->ParentTemplateDeclaration(context);
+                if (templateDeclationSymbol)
+                {
+                    const std::vector<TemplateParameterSymbol*>& templateParams = templateDeclationSymbol->TemplateParameters(context);
+                    if (index >= 0 && index < int(templateParams.size()))
+                    {
+                        TemplateParameterSymbol* templateParam = templateParams[index];
+                        ParameterSymbol* paramSymbol = templateParam->GetParameterSymbol(context);
+                        if (paramSymbol)
+                        {
+                            return false;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return true;
 }
 
 ExplicitInstantiationSymbol::ExplicitInstantiationSymbol(Module* module_, SymbolId id_) : 

@@ -216,7 +216,7 @@ ClassGroupSymbol* ClassTypeSymbol::Group(Context* context) const
 
 Cardinality ClassTypeSymbol::Arity(Context* context) noexcept
 {
-    if (IsExplicitSpecialization(context))
+    if (IsExplicitSpecialization(context) || IsPartialSpecialization(context))
     {
         TypeSymbol* specialization = Specialization(context);
         if (specialization)
@@ -280,9 +280,24 @@ void ClassTypeSymbol::SetSpecialization(TypeSymbol* specialization_, Context* co
 bool ClassTypeSymbol::IsExplicitSpecialization(Context* context) const noexcept
 {
     TemplateDeclarationSymbol* parentTemplateDeclaration = ParentTemplateDeclaration(context);
-    if (parentTemplateDeclaration)
+    TypeSymbol* spc = Specialization(context);
+    if (spc && parentTemplateDeclaration)
     {
         if (parentTemplateDeclaration->Arity() == Cardinality(0))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool ClassTypeSymbol::IsPartialSpecialization(Context* context) const noexcept
+{
+    TemplateDeclarationSymbol* parentTemplateDeclaration = ParentTemplateDeclaration(context);
+    TypeSymbol* spc = Specialization(context);
+    if (spc && parentTemplateDeclaration)
+    {
+        if (parentTemplateDeclaration->Arity() > Cardinality(0))
         {
             return true;
         }

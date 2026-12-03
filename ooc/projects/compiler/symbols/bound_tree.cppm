@@ -981,6 +981,15 @@ private:
     otava::ast::NodeKind op;
 };
 
+struct ClassConstructorCallData
+{
+    ClassConstructorCallData();
+    bool callsClassConstructor;
+    ClassTypeSymbol* cls;
+    BoundExpressionNode* firstArg;
+    FunctionDefinitionSymbol* destructor;
+};
+
 class BoundFunctionCallNode : public BoundExpressionNode
 {
 public:
@@ -995,7 +1004,7 @@ public:
     void Store(Emitter& emitter, OperationFlags flags, const soul::ast::FullSpan& fullSpan, Context* context) override;
     bool IsLvalueExpression(Context* context) const noexcept override;
     BoundExpressionNode* Clone() const override;
-    bool CallsClassConstructor(ClassTypeSymbol*& cls, BoundExpressionNode*& firstArg, FunctionDefinitionSymbol*& destructor) const noexcept;
+    ClassConstructorCallData ClassConstructorCall() const noexcept;
     bool IsNoReturnFunctionCall() const noexcept override;
     void ModifyTypes(const soul::ast::FullSpan& fullSpan, Context* context) override;
 private:

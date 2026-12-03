@@ -63,6 +63,7 @@ public:
     inline Node* TypeId() const noexcept { return typeId.get(); }
     inline Node* Ellipsis() const noexcept { return ellipsis.get(); }
     inline Node* TemplateHead() const noexcept { return templateHead.get(); }
+    inline bool IsPack() const noexcept { return ellipsis.get() != nullptr; }
 private:
     std::unique_ptr<Node> typeConstraint;
     std::unique_ptr<Node> identifier;
@@ -82,13 +83,10 @@ public:
     void Write(Writer& writer) override;
     void Read(Reader& reader) override;
     inline Node* TemplateName() const noexcept { return templateName.get(); }
-    inline const std::vector<bool>& TemplateArgKinds() const noexcept { return templateArgKinds; }
-    void SetTemplateArgKinds(const std::vector<bool>& templateArgKinds_);
     std::string Str() const override;
     inline int Arity() const noexcept { return int(Items().size()); }
 private:
     std::unique_ptr<Node> templateName;
-    std::vector<bool> templateArgKinds;
 };
 
 class TypenameNode : public Node

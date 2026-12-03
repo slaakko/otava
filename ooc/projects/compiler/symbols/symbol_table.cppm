@@ -141,7 +141,7 @@ public:
     void EndTemplateDeclaration(Context* context);
     void RemoveTemplateDeclaration(Context* context);
     void AddTemplateParameter(const std::string& name, otava::ast::Node* node, Symbol* constraint, int index, ParameterSymbol* parameter,
-        otava::ast::Node* defaultTemplateArgNode, Context* context);
+        otava::ast::Node* defaultTemplateArgNode, bool isPack, Context* context);
     FunctionSymbol* AddFunction(const std::string& name, const std::vector<TypeSymbol*>& specialization, otava::ast::Node* node, FunctionKind kind,
         FunctionQualifiers qualifiers, DeclarationFlags flags, Context* context);
     void AddFunctionSymbol(Scope* scope, FunctionSymbol* functionSymbol, const soul::ast::FullSpan& fullSpan, Context* context);

@@ -1936,7 +1936,7 @@ soul::parser::Match TemplateParser<LexerT>::TemplateArgument(LexerT& lexer, otav
                         soul::parser::Match match(true);
                         if (match.hit)
                         {
-                            pass = otava::symbols::TemplateArgCanBeTypeId(templateIdNode, index);
+                            pass = otava::symbols::TemplateArgCanBeTypeId(templateIdNode, index, context);
                         }
                         if (match.hit && !pass)
                         {

@@ -1,3 +1,3 @@
 @echo off
-oslg -v pp.slg
-ospg -vox pp.spg
+ooslg -v pp.slg
+oospg -vox pp.spg

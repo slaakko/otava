@@ -146,6 +146,32 @@ int Match(Symbol* templateArg, TypeSymbol* specialization, Index index, Template
             }
         }
     }
+    else if (templateArg->IsValueSymbol())
+    {
+        Value* value = static_cast<Value*>(templateArg);
+        if (value->IsTypeValue()) return -1;
+        if (specialization->IsClassTemplateSpecializationSymbol())
+        {
+            ClassTemplateSpecializationSymbol* sp = static_cast<ClassTemplateSpecializationSymbol*>(specialization);
+            const std::vector<Symbol*>& templateArguments = sp->TemplateArguments(context);
+            Cardinality n = Cardinality(templateArguments.size());
+            if (ToUnderlying(index) >= 0 && ToUnderlying(index) < ToUnderlying(ToIndex(n)))
+            {
+                Symbol* symbol = templateArguments[ToUnderlying(index)];
+                if (symbol->IsValueSymbol())
+                {
+                    Value* specializationValue = static_cast<Value*>(symbol);
+                    std::uint64_t v = value->GetIntegerValue();
+                    std::uint64_t s = specializationValue->GetIntegerValue();
+                    if (v == s)
+                    {
+                        info.kind = TemplateMatchKind::straight;
+                        return 1;
+                    }
+                }
+            }
+        }
+    }
     return -1;
 }
 
@@ -414,7 +440,7 @@ ClassTypeSymbol* ClassGroupSymbol::GetBestMatchingClass(const std::vector<Symbol
     if (!viableClasses.empty())
     {
         matchInfo = viableClasses[0].second;
-        if (matchInfo.kind == TemplateMatchKind::explicitSpecialization)
+        if (matchInfo.kind == TemplateMatchKind::explicitSpecialization || matchInfo.kind == TemplateMatchKind::partialSpecialization)
         {
             matchInfo.templateArgs = MakeTemplateArgs(matchInfo.templateParameterMap);
         }
@@ -533,6 +559,17 @@ SymbolId ClassGroupSymbol::GetIrId(Cardinality arity, Context* context)
     irId = context->GetNextSymbolId(SymbolKind::classTypeSymbol);
     currentProject->SetIrId(fullName, arity, irId);
     return irId;
+}
+
+ClassTypeSymbol* ClassGroupSymbol::GetPrimaryClassTemplate(Context* context) const noexcept
+{
+    const std::vector<ClassTypeSymbol*>& classes = Classes(context);
+    for (ClassTypeSymbol* cls : classes)
+    {
+        if (cls->IsExplicitSpecialization(context) || cls->IsPartialSpecialization(context)) continue;
+        if (cls->ParentTemplateDeclaration(context)) return cls;
+    }
+    return nullptr;
 }
 
 } // namespace otava::symbols

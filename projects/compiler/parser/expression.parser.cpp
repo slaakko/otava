@@ -1,5 +1,5 @@
 
-// this file has been automatically generated from 'D:/work/otava/projects/compiler/parser/expression.parser' using soul parser generator ospg version 0.3.6
+// this file has been automatically generated from 'D:/work/otava/projects/compiler/parser/expression.parser' using soul parser generator ospg version 0.3.7
 
 module otava.parser.expression;
 
@@ -6664,7 +6664,7 @@ soul::parser::Match ExpressionParser<LexerT>::PostfixExpression(LexerT& lexer, o
                                                 if (match.hit)
                                                 {
                                                     span = lexer.GetSpan(pos);
-                                                    expr.reset(new otava::ast::InvokeExprNode(span, lexer.File(), simpleTypeSpecifier2.release()));
+                                                    expr.reset(new otava::ast::InvokeExprNode(span, lexer.File(), typenameSpecifier2.release()));
                                                 }
                                                 *parentMatch42 = match;
                                             }

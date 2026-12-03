@@ -47,12 +47,15 @@ public:
     TypeSymbol* UnifyTemplateArgumentType(const std::map<TemplateParameterSymbol*, TypeSymbol*, TemplateParamLess>& templateParameterMap,
         const soul::ast::FullSpan& fullSpan, Context* context) override;
     bool IsTemplateParameterInstantiation(Context* context, std::set<const Symbol*>& visited) const override;
+    inline bool IsPack() const noexcept { return pack; }
+    inline void SetPack() noexcept { pack = true; }
 private:
     AstNodeHeader astNodeHeader;
     std::unique_ptr<otava::ast::Node> defaultTemplateArgNode;
     mutable ParameterSymbol* parameterSymbol;
     SymbolId parameterSymbolId;
     int index;
+    bool pack;
 };
 
 class BoundTemplateParameterSymbol : public TypeSymbol
@@ -81,6 +84,7 @@ public:
     const std::vector<TemplateParameterSymbol*>& TemplateParameters(Context* context) const;
     inline int GetIndex() const noexcept { return index; }
     inline void SetIndex(int index_) noexcept { index = index_; }
+    bool ContainsPack(Context* context) const;
 private:
     mutable std::vector<TemplateParameterSymbol*> templateParameters;
     std::vector<SymbolId> templateParameterIds;
@@ -115,7 +119,7 @@ void BeginTemplateDeclaration(otava::ast::Node* node, Context* context);
 void EndTemplateDeclaration(otava::ast::Node* node, Context* context);
 void RemoveTemplateDeclaration(Context* context);
 void AddTemplateParameter(otava::ast::Node* templateParameterNode, int index, Context* context);
-bool TemplateArgCanBeTypeId(otava::ast::Node* templateIdNode, int index);
+bool TemplateArgCanBeTypeId(otava::ast::Node* templateIdNode, int index, Context* context);
 void ProcessExplicitInstantiation(otava::ast::Node* node, Context* context);
 
 } // namespace otava::symbol

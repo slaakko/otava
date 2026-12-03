@@ -68,6 +68,73 @@ Value* EvaluateIntegerBinaryOperator(ValueKind commonValueKind, FundamentalTypeV
     return result;
 }
 
+template<typename T>
+struct shift_left
+{
+    constexpr T operator()(const T& left, const T& right) const
+    {
+        return left << right;
+    }
+};
+
+template<typename T>
+struct shift_right
+{
+    constexpr T operator()(const T& left, const T& right) const
+    {
+        return left >> right;
+    }
+};
+
+template<typename T>
+Value* EvaluateIntegerBinaryOperatorNode(ValueKind commonValueKind, FundamentalTypeValue<T>* left, FundamentalTypeValue<T>* right, otava::ast::NodeKind op, Context* context)
+{
+    switch (op)
+    {
+    case otava::ast::NodeKind::plusNode:
+    {
+        return EvaluateIntegerBinaryOperator(commonValueKind, left, right, std::plus<T>(), context);
+    }
+    case otava::ast::NodeKind::minusNode:
+    {
+        return EvaluateIntegerBinaryOperator(commonValueKind, left, right, std::minus<T>(), context);
+    }
+    case otava::ast::NodeKind::mulNode:
+    {
+        return EvaluateIntegerBinaryOperator(commonValueKind, left, right, std::multiplies<T>(), context);
+    }
+    case otava::ast::NodeKind::divNode:
+    {
+        return EvaluateIntegerBinaryOperator(commonValueKind, left, right, std::divides<T>(), context);
+    }
+    case otava::ast::NodeKind::modNode:
+    {
+        return EvaluateIntegerBinaryOperator(commonValueKind, left, right, std::modulus<T>(), context);
+    }
+    case otava::ast::NodeKind::shiftLeftNode:
+    {
+        return EvaluateIntegerBinaryOperator(commonValueKind, left, right, shift_left<T>(), context);
+    }
+    case otava::ast::NodeKind::shiftRightNode:
+    {
+        return EvaluateIntegerBinaryOperator(commonValueKind, left, right, shift_right<T>(), context);
+    }
+    case otava::ast::NodeKind::inclusiveOrNode:
+    {
+        return EvaluateIntegerBinaryOperator(commonValueKind, left, right, std::bit_or<T>(), context);
+    }
+    case otava::ast::NodeKind::exclusiveOrNode:
+    {
+        return EvaluateIntegerBinaryOperator(commonValueKind, left, right, std::bit_xor<T>(), context);
+    }
+    case otava::ast::NodeKind::andNode:
+    {
+        return EvaluateIntegerBinaryOperator(commonValueKind, left, right, std::bit_and<T>(), context);
+    }
+    }
+    return nullptr;
+}
+
 template<typename T, typename Op>
 Value* EvaluateFloatingBinaryOperator(ValueKind commonValueKind, FundamentalTypeValue<T>* left, FundamentalTypeValue<T>* right, Op op, Context* context)
 {
@@ -80,12 +147,71 @@ Value* EvaluateFloatingBinaryOperator(ValueKind commonValueKind, FundamentalType
     return result;
 }
 
+template<typename T>
+Value* EvaluateFloatingBinaryOperatorNode(ValueKind commonValueKind, FundamentalTypeValue<T>* left, FundamentalTypeValue<T>* right, 
+    otava::ast::NodeKind op, Context* context)
+{
+    switch (op)
+    {
+    case otava::ast::NodeKind::plusNode:
+    {
+        return EvaluateFloatingBinaryOperator(commonValueKind, left, right, std::plus<T>(), context);
+    }
+    case otava::ast::NodeKind::minusNode:
+    {
+        return EvaluateFloatingBinaryOperator(commonValueKind, left, right, std::minus<T>(), context);
+    }
+    case otava::ast::NodeKind::mulNode:
+    {
+        return EvaluateFloatingBinaryOperator(commonValueKind, left, right, std::multiplies<T>(), context);
+    }
+    case otava::ast::NodeKind::divNode:
+    {
+        return EvaluateFloatingBinaryOperator(commonValueKind, left, right, std::divides<T>(), context);
+    }
+    }
+    return nullptr;
+}
+
 template<typename T, typename Op>
 Value* EvaluateComparisonOperator(FundamentalTypeValue<T>* left, FundamentalTypeValue<T>* right, Op op, Context* context)
 {
     if (!left || !right) return nullptr;
     Value* result = context->GetEvaluationContext()->GetBoolValue(op(left->GetValue(), right->GetValue()));
     return result;
+}
+
+template<typename T>
+Value* EvaluateComparisonOperatorNode(FundamentalTypeValue<T>* left, FundamentalTypeValue<T>* right, otava::ast::NodeKind op, Context* context)
+{
+    switch (op)
+    {
+    case otava::ast::NodeKind::equalNode:
+    {
+        return EvaluateComparisonOperator(left, right, std::equal_to<T>(), context);
+    }
+    case otava::ast::NodeKind::notEqualNode:
+    {
+        return EvaluateComparisonOperator(left, right, std::not_equal_to<T>(), context);
+    }
+    case otava::ast::NodeKind::lessNode:
+    {
+        return EvaluateComparisonOperator(left, right, std::less<T>(), context);
+    }
+    case otava::ast::NodeKind::greaterNode:
+    {
+        return EvaluateComparisonOperator(left, right, std::greater<T>(), context);
+    }
+    case otava::ast::NodeKind::lessOrEqualNode:
+    {
+        return EvaluateComparisonOperator(left, right, std::less_equal<T>(), context);
+    }
+    case otava::ast::NodeKind::greaterOrEqualNode:
+    {
+        return EvaluateComparisonOperator(left, right, std::greater_equal<T>(), context);
+    }
+    }
+    return nullptr;
 }
 
 Value* EvaluateUnaryMinus(Value* arg, Context* context)
@@ -122,662 +248,6 @@ Value* EvaluateComplement(Value* arg, Context* context)
     case ValueKind::uintValue: return EvaluateIntegerUnaryOperator(static_cast<FundamentalTypeValue<std::uint32_t>*>(arg), std::bit_not<std::uint32_t>(), context);
     case ValueKind::longValue: return EvaluateIntegerUnaryOperator(static_cast<FundamentalTypeValue<std::int64_t>*>(arg), std::bit_not<std::int64_t>(), context);
     case ValueKind::ulongValue: return EvaluateIntegerUnaryOperator(static_cast<FundamentalTypeValue<std::uint64_t>*>(arg), std::bit_not<std::uint64_t>(), context);
-    }
-    return nullptr;
-}
-
-Value* EvaluateAdd(Value* left, Value* right, Context* context)
-{
-    if (!left || !right) return nullptr;
-    ValueKind commonValueKind = CommonValueKind(left->GetValueKind(), right->GetValueKind());
-    Value* leftCommon = left->Convert(commonValueKind, context);
-    Value* rightCommon = right->Convert(commonValueKind, context);
-    switch (commonValueKind)
-    {
-    case ValueKind::byteValue: return EvaluateIntegerBinaryOperator(commonValueKind, 
-        static_cast<FundamentalTypeValue<std::uint8_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::uint8_t>*>(rightCommon), std::plus<std::uint8_t>(), context);
-    case ValueKind::sbyteValue: return EvaluateIntegerBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<std::int8_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::int8_t>*>(rightCommon), std::plus<std::int8_t>(), context);
-    case ValueKind::shortValue: return EvaluateIntegerBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<std::int16_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::int16_t>*>(rightCommon), std::plus<std::int16_t>(), context);
-    case ValueKind::ushortValue: return EvaluateIntegerBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<std::uint16_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::uint16_t>*>(rightCommon), std::plus<std::uint16_t>(), context);
-    case ValueKind::intValue: return EvaluateIntegerBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<std::int32_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::int32_t>*>(rightCommon), std::plus<std::int32_t>(), context);
-    case ValueKind::uintValue: return EvaluateIntegerBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<std::uint32_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::uint32_t>*>(rightCommon), std::plus<std::uint32_t>(), context);
-    case ValueKind::longValue: return EvaluateIntegerBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<std::int64_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::int64_t>*>(rightCommon), std::plus<std::int64_t>(), context);
-    case ValueKind::ulongValue: return EvaluateIntegerBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<std::uint64_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::uint64_t>*>(rightCommon), std::plus<std::uint64_t>(), context);
-    case ValueKind::floatValue: return EvaluateFloatingBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<float>*>(leftCommon), static_cast<FundamentalTypeValue<float>*>(rightCommon), std::plus<float>(), context);
-    case ValueKind::doubleValue: return EvaluateFloatingBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<double>*>(leftCommon), static_cast<FundamentalTypeValue<double>*>(rightCommon), std::plus<double>(), context);
-    }
-    return nullptr;
-}
-
-Value* EvaluateSub(Value* left, Value* right, Context* context)
-{
-    if (!left || !right) return nullptr;
-    ValueKind commonValueKind = CommonValueKind(left->GetValueKind(), right->GetValueKind());
-    Value* leftCommon = left->Convert(commonValueKind, context);
-    Value* rightCommon = right->Convert(commonValueKind, context);
-    switch (commonValueKind)
-    {
-    case ValueKind::byteValue: return EvaluateIntegerBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<std::uint8_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::uint8_t>*>(rightCommon), 
-        std::minus<std::uint8_t>(), context);
-    case ValueKind::sbyteValue: return EvaluateIntegerBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<std::int8_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::int8_t>*>(rightCommon), 
-        std::minus<std::int8_t>(), context);
-    case ValueKind::shortValue: return EvaluateIntegerBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<std::int16_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::int16_t>*>(rightCommon), 
-        std::minus<std::int16_t>(), context);
-    case ValueKind::ushortValue: return EvaluateIntegerBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<std::uint16_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::uint16_t>*>(rightCommon), 
-        std::minus<std::uint16_t>(), context);
-    case ValueKind::intValue: return EvaluateIntegerBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<std::int32_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::int32_t>*>(rightCommon), 
-        std::minus<std::int32_t>(), context);
-    case ValueKind::uintValue: return EvaluateIntegerBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<std::uint32_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::uint32_t>*>(rightCommon), 
-        std::minus<std::uint32_t>(), context);
-    case ValueKind::longValue: return EvaluateIntegerBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<std::int64_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::int64_t>*>(rightCommon), 
-        std::minus<std::int64_t>(), context);
-    case ValueKind::ulongValue: return EvaluateIntegerBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<std::uint64_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::uint64_t>*>(rightCommon), 
-        std::minus<std::uint64_t>(), context);
-    case ValueKind::floatValue: return EvaluateFloatingBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<float>*>(leftCommon), static_cast<FundamentalTypeValue<float>*>(rightCommon), 
-        std::minus<float>(), context);
-    case ValueKind::doubleValue: return EvaluateFloatingBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<double>*>(leftCommon), static_cast<FundamentalTypeValue<double>*>(rightCommon), 
-        std::minus<double>(), context);
-    }
-    return nullptr;
-}
-
-Value* EvaluateMul(Value* left, Value* right, Context* context)
-{
-    if (!left || !right) return nullptr;
-    ValueKind commonValueKind = CommonValueKind(left->GetValueKind(), right->GetValueKind());
-    Value* leftCommon = left->Convert(commonValueKind, context);
-    Value* rightCommon = right->Convert(commonValueKind, context);
-    switch (commonValueKind)
-    {
-    case ValueKind::byteValue: return EvaluateIntegerBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<std::uint8_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::uint8_t>*>(rightCommon), 
-        std::multiplies<std::uint8_t>(), context);
-    case ValueKind::sbyteValue: return EvaluateIntegerBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<std::int8_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::int8_t>*>(rightCommon), 
-        std::multiplies<std::int8_t>(), context);
-    case ValueKind::shortValue: return EvaluateIntegerBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<std::int16_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::int16_t>*>(rightCommon), 
-        std::multiplies<std::int16_t>(), context);
-    case ValueKind::ushortValue: return EvaluateIntegerBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<std::uint16_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::uint16_t>*>(rightCommon), 
-        std::multiplies<std::uint16_t>(), context);
-    case ValueKind::intValue: return EvaluateIntegerBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<std::int32_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::int32_t>*>(rightCommon), 
-        std::multiplies<std::int32_t>(), context);
-    case ValueKind::uintValue: return EvaluateIntegerBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<std::uint32_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::uint32_t>*>(rightCommon), 
-        std::multiplies<std::uint32_t>(), context);
-    case ValueKind::longValue: return EvaluateIntegerBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<std::int64_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::int64_t>*>(rightCommon), 
-        std::multiplies<std::int64_t>(), context);
-    case ValueKind::ulongValue: return EvaluateIntegerBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<std::uint64_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::uint64_t>*>(rightCommon), 
-        std::multiplies<std::uint64_t>(), context);
-    case ValueKind::floatValue: return EvaluateFloatingBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<float>*>(leftCommon), static_cast<FundamentalTypeValue<float>*>(rightCommon), 
-        std::multiplies<float>(), context);
-    case ValueKind::doubleValue: return EvaluateFloatingBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<double>*>(leftCommon), static_cast<FundamentalTypeValue<double>*>(rightCommon), 
-        std::multiplies<double>(), context);
-    }
-    return nullptr;
-}
-
-Value* EvaluateDiv(Value* left, Value* right, Context* context)
-{
-    if (!left || !right) return nullptr;
-    ValueKind commonValueKind = CommonValueKind(left->GetValueKind(), right->GetValueKind());
-    Value* leftCommon = left->Convert(commonValueKind, context);
-    Value* rightCommon = right->Convert(commonValueKind, context);
-    switch (commonValueKind)
-    {
-    case ValueKind::byteValue: return EvaluateIntegerBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<std::uint8_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::uint8_t>*>(rightCommon),
-        std::divides<std::uint8_t>(), context);
-    case ValueKind::sbyteValue: return EvaluateIntegerBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<std::int8_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::int8_t>*>(rightCommon),
-        std::divides<std::int8_t>(), context);
-    case ValueKind::shortValue: return EvaluateIntegerBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<std::int16_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::int16_t>*>(rightCommon),
-        std::divides<std::int16_t>(), context);
-    case ValueKind::ushortValue: return EvaluateIntegerBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<std::uint16_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::uint16_t>*>(rightCommon),
-        std::divides<std::uint16_t>(), context);
-    case ValueKind::intValue: return EvaluateIntegerBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<std::int32_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::int32_t>*>(rightCommon),
-        std::divides<std::int32_t>(), context);
-    case ValueKind::uintValue: return EvaluateIntegerBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<std::uint32_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::uint32_t>*>(rightCommon),
-        std::divides<std::uint32_t>(), context);
-    case ValueKind::longValue: return EvaluateIntegerBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<std::int64_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::int64_t>*>(rightCommon),
-        std::divides<std::int64_t>(), context);
-    case ValueKind::ulongValue: return EvaluateIntegerBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<std::uint64_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::uint64_t>*>(rightCommon),
-        std::divides<std::uint64_t>(), context);
-    case ValueKind::floatValue: return EvaluateFloatingBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<float>*>(leftCommon), static_cast<FundamentalTypeValue<float>*>(rightCommon),
-        std::divides<float>(), context);
-    case ValueKind::doubleValue: return EvaluateFloatingBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<double>*>(leftCommon), static_cast<FundamentalTypeValue<double>*>(rightCommon),
-        std::divides<double>(), context);
-    }
-    return nullptr;
-}
-
-template<typename T>
-struct shift_left
-{
-    constexpr T operator()(const T& left, const T& right) const
-    {
-        return left << right;
-    }
-};
-
-template<typename T>
-struct shift_right
-{
-    constexpr T operator()(const T& left, const T& right) const
-    {
-        return left >> right;
-    }
-};
-
-Value* EvaluateMod(Value* left, Value* right, Context* context)
-{
-    if (!left || !right) return nullptr;
-    ValueKind commonValueKind = CommonValueKind(left->GetValueKind(), right->GetValueKind());
-    Value* leftCommon = left->Convert(commonValueKind, context);
-    Value* rightCommon = right->Convert(commonValueKind, context);
-    switch (commonValueKind)
-    {
-    case ValueKind::byteValue: return EvaluateIntegerBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<std::uint8_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::uint8_t>*>(rightCommon),
-        std::modulus<std::uint8_t>(), context);
-    case ValueKind::sbyteValue: return EvaluateIntegerBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<std::int8_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::int8_t>*>(rightCommon),
-        std::modulus<std::int8_t>(), context);
-    case ValueKind::shortValue: return EvaluateIntegerBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<std::int16_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::int16_t>*>(rightCommon),
-        std::modulus<std::int16_t>(), context);
-    case ValueKind::ushortValue: return EvaluateIntegerBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<std::uint16_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::uint16_t>*>(rightCommon),
-        std::modulus<std::uint16_t>(), context);
-    case ValueKind::intValue: return EvaluateIntegerBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<std::int32_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::int32_t>*>(rightCommon),
-        std::modulus<std::int32_t>(), context);
-    case ValueKind::uintValue: return EvaluateIntegerBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<std::uint32_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::uint32_t>*>(rightCommon),
-        std::modulus<std::uint32_t>(), context);
-    case ValueKind::longValue: return EvaluateIntegerBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<std::int64_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::int64_t>*>(rightCommon),
-        std::modulus<std::int64_t>(), context);
-    case ValueKind::ulongValue: return EvaluateIntegerBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<std::uint64_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::uint64_t>*>(rightCommon),
-        std::modulus<std::uint64_t>(), context);
-    }
-    return nullptr;
-}
-
-Value* EvaluateShiftLeft(Value* left, Value* right, Context* context)
-{
-    if (!left || !right) return nullptr;
-    ValueKind commonValueKind = CommonValueKind(left->GetValueKind(), right->GetValueKind());
-    Value* leftCommon = left->Convert(commonValueKind, context);
-    Value* rightCommon = right->Convert(commonValueKind, context);
-    switch (commonValueKind)
-    {
-    case ValueKind::byteValue: return EvaluateIntegerBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<std::uint8_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::uint8_t>*>(rightCommon),
-        shift_left<std::uint8_t>(), context);
-    case ValueKind::sbyteValue: return EvaluateIntegerBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<std::int8_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::int8_t>*>(rightCommon),
-        shift_left<std::int8_t>(), context);
-    case ValueKind::shortValue: return EvaluateIntegerBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<std::int16_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::int16_t>*>(rightCommon),
-        shift_left<std::int16_t>(), context);
-    case ValueKind::ushortValue: return EvaluateIntegerBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<std::uint16_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::uint16_t>*>(rightCommon),
-        shift_left<std::uint16_t>(), context);
-    case ValueKind::intValue: return EvaluateIntegerBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<std::int32_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::int32_t>*>(rightCommon),
-        shift_left<std::int32_t>(), context);
-    case ValueKind::uintValue: return EvaluateIntegerBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<std::uint32_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::uint32_t>*>(rightCommon),
-        shift_left<std::uint32_t>(), context);
-    case ValueKind::longValue: return EvaluateIntegerBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<std::int64_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::int64_t>*>(rightCommon),
-        shift_left<std::int64_t>(), context);
-    case ValueKind::ulongValue: return EvaluateIntegerBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<std::uint64_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::uint64_t>*>(rightCommon),
-        shift_left<std::uint64_t>(), context);
-    }
-    return nullptr;
-}
-
-Value* EvaluateShiftRight(Value* left, Value* right, Context* context)
-{
-    if (!left || !right) return nullptr;
-    ValueKind commonValueKind = CommonValueKind(left->GetValueKind(), right->GetValueKind());
-    Value* leftCommon = left->Convert(commonValueKind, context);
-    Value* rightCommon = right->Convert(commonValueKind, context);
-    switch (commonValueKind)
-    {
-    case ValueKind::byteValue: return EvaluateIntegerBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<std::uint8_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::uint8_t>*>(rightCommon),
-        shift_right<std::uint8_t>(), context);
-    case ValueKind::sbyteValue: return EvaluateIntegerBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<std::int8_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::int8_t>*>(rightCommon),
-        shift_right<std::int8_t>(), context);
-    case ValueKind::shortValue: return EvaluateIntegerBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<std::int16_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::int16_t>*>(rightCommon),
-        shift_right<std::int16_t>(), context);
-    case ValueKind::ushortValue: return EvaluateIntegerBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<std::uint16_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::uint16_t>*>(rightCommon),
-        shift_right<std::uint16_t>(), context);
-    case ValueKind::intValue: return EvaluateIntegerBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<std::int32_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::int32_t>*>(rightCommon),
-        shift_right<std::int32_t>(), context);
-    case ValueKind::uintValue: return EvaluateIntegerBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<std::uint32_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::uint32_t>*>(rightCommon),
-        shift_right<std::uint32_t>(), context);
-    case ValueKind::longValue: return EvaluateIntegerBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<std::int64_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::int64_t>*>(rightCommon),
-        shift_right<std::int64_t>(), context);
-    case ValueKind::ulongValue: return EvaluateIntegerBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<std::uint64_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::uint64_t>*>(rightCommon),
-        shift_right<std::uint64_t>(), context);
-    }
-    return nullptr;
-}
-
-Value* EvaluateBitOr(Value* left, Value* right, Context* context)
-{
-    if (!left || !right) return nullptr;
-    ValueKind commonValueKind = CommonValueKind(left->GetValueKind(), right->GetValueKind());
-    Value* leftCommon = left->Convert(commonValueKind, context);
-    Value* rightCommon = right->Convert(commonValueKind, context);
-    switch (commonValueKind)
-    {
-    case ValueKind::byteValue: return EvaluateIntegerBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<std::uint8_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::uint8_t>*>(rightCommon),
-        std::bit_or<std::uint8_t>(), context);
-    case ValueKind::sbyteValue: return EvaluateIntegerBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<std::int8_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::int8_t>*>(rightCommon),
-        std::bit_or<std::int8_t>(), context);
-    case ValueKind::shortValue: return EvaluateIntegerBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<std::int16_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::int16_t>*>(rightCommon),
-        std::bit_or<std::int16_t>(), context);
-    case ValueKind::ushortValue: return EvaluateIntegerBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<std::uint16_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::uint16_t>*>(rightCommon),
-        std::bit_or<std::uint16_t>(), context);
-    case ValueKind::intValue: return EvaluateIntegerBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<std::int32_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::int32_t>*>(rightCommon),
-        std::bit_or<std::int32_t>(), context);
-    case ValueKind::uintValue: return EvaluateIntegerBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<std::uint32_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::uint32_t>*>(rightCommon),
-        std::bit_or<std::uint32_t>(), context);
-    case ValueKind::longValue: return EvaluateIntegerBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<std::int64_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::int64_t>*>(rightCommon),
-        std::bit_or<std::int64_t>(), context);
-    case ValueKind::ulongValue: return EvaluateIntegerBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<std::uint64_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::uint64_t>*>(rightCommon),
-        std::bit_or<std::uint64_t>(), context);
-    }
-    return nullptr;
-}
-
-Value* EvaluateBitXor(Value* left, Value* right, Context* context)
-{
-    if (!left || !right) return nullptr;
-    ValueKind commonValueKind = CommonValueKind(left->GetValueKind(), right->GetValueKind());
-    Value* leftCommon = left->Convert(commonValueKind, context);
-    Value* rightCommon = right->Convert(commonValueKind, context);
-    switch (commonValueKind)
-    {
-    case ValueKind::byteValue: return EvaluateIntegerBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<std::uint8_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::uint8_t>*>(rightCommon),
-        std::bit_xor<std::uint8_t>(), context);
-    case ValueKind::sbyteValue: return EvaluateIntegerBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<std::int8_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::int8_t>*>(rightCommon),
-        std::bit_xor<std::int8_t>(), context);
-    case ValueKind::shortValue: return EvaluateIntegerBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<std::int16_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::int16_t>*>(rightCommon),
-        std::bit_xor<std::int16_t>(), context);
-    case ValueKind::ushortValue: return EvaluateIntegerBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<std::uint16_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::uint16_t>*>(rightCommon),
-        std::bit_xor<std::uint16_t>(), context);
-    case ValueKind::intValue: return EvaluateIntegerBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<std::int32_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::int32_t>*>(rightCommon),
-        std::bit_xor<std::int32_t>(), context);
-    case ValueKind::uintValue: return EvaluateIntegerBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<std::uint32_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::uint32_t>*>(rightCommon),
-        std::bit_xor<std::uint32_t>(), context);
-    case ValueKind::longValue: return EvaluateIntegerBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<std::int64_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::int64_t>*>(rightCommon),
-        std::bit_xor<std::int64_t>(), context);
-    case ValueKind::ulongValue: return EvaluateIntegerBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<std::uint64_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::uint64_t>*>(rightCommon),
-        std::bit_xor<std::uint64_t>(), context);
-    }
-    return nullptr;
-}
-
-Value* EvaluateBitAnd(Value* left, Value* right, Context* context)
-{
-    if (!left || !right) return nullptr;
-    ValueKind commonValueKind = CommonValueKind(left->GetValueKind(), right->GetValueKind());
-    Value* leftCommon = left->Convert(commonValueKind, context);
-    Value* rightCommon = right->Convert(commonValueKind, context);
-    switch (commonValueKind)
-    {
-    case ValueKind::byteValue: return EvaluateIntegerBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<std::uint8_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::uint8_t>*>(rightCommon),
-        std::bit_and<std::uint8_t>(), context);
-    case ValueKind::sbyteValue: return EvaluateIntegerBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<std::int8_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::int8_t>*>(rightCommon),
-        std::bit_and<std::int8_t>(), context);
-    case ValueKind::shortValue: return EvaluateIntegerBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<std::int16_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::int16_t>*>(rightCommon),
-        std::bit_and<std::int16_t>(), context);
-    case ValueKind::ushortValue: return EvaluateIntegerBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<std::uint16_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::uint16_t>*>(rightCommon),
-        std::bit_and<std::uint16_t>(), context);
-    case ValueKind::intValue: return EvaluateIntegerBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<std::int32_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::int32_t>*>(rightCommon),
-        std::bit_and<std::int32_t>(), context);
-    case ValueKind::uintValue: return EvaluateIntegerBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<std::uint32_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::uint32_t>*>(rightCommon),
-        std::bit_and<std::uint32_t>(), context);
-    case ValueKind::longValue: return EvaluateIntegerBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<std::int64_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::int64_t>*>(rightCommon),
-        std::bit_and<std::int64_t>(), context);
-    case ValueKind::ulongValue: return EvaluateIntegerBinaryOperator(commonValueKind,
-        static_cast<FundamentalTypeValue<std::uint64_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::uint64_t>*>(rightCommon),
-        std::bit_and<std::uint64_t>(), context);
-    }
-    return nullptr;
-}
-
-Value* EvaluateEqual(Value* left, Value* right, Context* context)
-{
-    if (!left || !right) return nullptr;
-    ValueKind commonValueKind = CommonValueKind(left->GetValueKind(), right->GetValueKind());
-    Value* leftCommon = left->Convert(commonValueKind, context);
-    Value* rightCommon = right->Convert(commonValueKind, context);
-    switch (commonValueKind)
-    {
-    case ValueKind::boolValue:
-    {
-        BoolValue* leftBool = static_cast<BoolValue*>(leftCommon);
-        BoolValue* rightBool = static_cast<BoolValue*>(rightCommon);
-        return context->GetEvaluationContext()->GetBoolValue(leftBool->GetValue() == rightBool->GetValue());
-    }
-    case ValueKind::byteValue: return EvaluateComparisonOperator(
-        static_cast<FundamentalTypeValue<std::uint8_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::uint8_t>*>(rightCommon), 
-        std::equal_to<std::uint8_t>(), context);
-    case ValueKind::sbyteValue: return EvaluateComparisonOperator(
-        static_cast<FundamentalTypeValue<std::int8_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::int8_t>*>(rightCommon), 
-        std::equal_to<std::int8_t>(), context);
-    case ValueKind::shortValue: return EvaluateComparisonOperator(
-        static_cast<FundamentalTypeValue<std::int16_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::int16_t>*>(rightCommon), 
-        std::equal_to<std::int16_t>(), context);
-    case ValueKind::ushortValue: return EvaluateComparisonOperator(
-        static_cast<FundamentalTypeValue<std::uint16_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::uint16_t>*>(rightCommon), 
-        std::equal_to<std::uint16_t>(), context);
-    case ValueKind::intValue: return EvaluateComparisonOperator(
-        static_cast<FundamentalTypeValue<std::int32_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::int32_t>*>(rightCommon), 
-        std::equal_to<std::int32_t>(), context);
-    case ValueKind::uintValue: return EvaluateComparisonOperator(
-        static_cast<FundamentalTypeValue<std::uint32_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::uint32_t>*>(rightCommon), 
-        std::equal_to<std::uint32_t>(), context);
-    case ValueKind::longValue: return EvaluateComparisonOperator(
-        static_cast<FundamentalTypeValue<std::int64_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::int64_t>*>(rightCommon), 
-        std::equal_to<std::int64_t>(), context);
-    case ValueKind::ulongValue: return EvaluateComparisonOperator(
-        static_cast<FundamentalTypeValue<std::uint64_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::uint64_t>*>(rightCommon), 
-        std::equal_to<std::uint64_t>(), context);
-    case ValueKind::floatValue: return EvaluateComparisonOperator(
-        static_cast<FundamentalTypeValue<float>*>(leftCommon), static_cast<FundamentalTypeValue<float>*>(rightCommon), 
-        std::equal_to<float>(), context);
-    case ValueKind::doubleValue: return EvaluateComparisonOperator(
-        static_cast<FundamentalTypeValue<double>*>(leftCommon), static_cast<FundamentalTypeValue<double>*>(rightCommon), 
-        std::equal_to<double>(), context);
-    }
-    return nullptr;
-}
-
-Value* EvaluateNotEqual(Value* left, Value* right, Context* context)
-{
-    if (!left || !right) return nullptr;
-    ValueKind commonValueKind = CommonValueKind(left->GetValueKind(), right->GetValueKind());
-    Value* leftCommon = left->Convert(commonValueKind, context);
-    Value* rightCommon = right->Convert(commonValueKind, context);
-    switch (commonValueKind)
-    {
-    case ValueKind::boolValue:
-    {
-        BoolValue* leftBool = static_cast<BoolValue*>(leftCommon);
-        BoolValue* rightBool = static_cast<BoolValue*>(rightCommon);
-        return context->GetEvaluationContext()->GetBoolValue(leftBool->GetValue() != rightBool->GetValue());
-    }
-    case ValueKind::byteValue: return EvaluateComparisonOperator(
-        static_cast<FundamentalTypeValue<std::uint8_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::uint8_t>*>(rightCommon),
-        std::not_equal_to<std::uint8_t>(), context);
-    case ValueKind::sbyteValue: return EvaluateComparisonOperator(
-        static_cast<FundamentalTypeValue<std::int8_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::int8_t>*>(rightCommon),
-        std::not_equal_to<std::int8_t>(), context);
-    case ValueKind::shortValue: return EvaluateComparisonOperator(
-        static_cast<FundamentalTypeValue<std::int16_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::int16_t>*>(rightCommon),
-        std::not_equal_to<std::int16_t>(), context);
-    case ValueKind::ushortValue: return EvaluateComparisonOperator(
-        static_cast<FundamentalTypeValue<std::uint16_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::uint16_t>*>(rightCommon),
-        std::not_equal_to<std::uint16_t>(), context);
-    case ValueKind::intValue: return EvaluateComparisonOperator(
-        static_cast<FundamentalTypeValue<std::int32_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::int32_t>*>(rightCommon),
-        std::not_equal_to<std::int32_t>(), context);
-    case ValueKind::uintValue: return EvaluateComparisonOperator(
-        static_cast<FundamentalTypeValue<std::uint32_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::uint32_t>*>(rightCommon),
-        std::not_equal_to<std::uint32_t>(), context);
-    case ValueKind::longValue: return EvaluateComparisonOperator(
-        static_cast<FundamentalTypeValue<std::int64_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::int64_t>*>(rightCommon),
-        std::not_equal_to<std::int64_t>(), context);
-    case ValueKind::ulongValue: return EvaluateComparisonOperator(
-        static_cast<FundamentalTypeValue<std::uint64_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::uint64_t>*>(rightCommon),
-        std::not_equal_to<std::uint64_t>(), context);
-    case ValueKind::floatValue: return EvaluateComparisonOperator(
-        static_cast<FundamentalTypeValue<float>*>(leftCommon), static_cast<FundamentalTypeValue<float>*>(rightCommon),
-        std::not_equal_to<float>(), context);
-    case ValueKind::doubleValue: return EvaluateComparisonOperator(
-        static_cast<FundamentalTypeValue<double>*>(leftCommon), static_cast<FundamentalTypeValue<double>*>(rightCommon),
-        std::not_equal_to<double>(), context);
-    }
-    return nullptr;
-}
-
-Value* EvaluateLess(Value* left, Value* right, Context* context)
-{
-    if (!left || !right) return nullptr;
-    ValueKind commonValueKind = CommonValueKind(left->GetValueKind(), right->GetValueKind());
-    Value* leftCommon = left->Convert(commonValueKind, context);
-    Value* rightCommon = right->Convert(commonValueKind, context);
-    switch (commonValueKind)
-    {
-    case ValueKind::byteValue: return EvaluateComparisonOperator(
-        static_cast<FundamentalTypeValue<std::uint8_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::uint8_t>*>(rightCommon),
-        std::less<std::uint8_t>(), context);
-    case ValueKind::sbyteValue: return EvaluateComparisonOperator(
-        static_cast<FundamentalTypeValue<std::int8_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::int8_t>*>(rightCommon),
-        std::less<std::int8_t>(), context);
-    case ValueKind::shortValue: return EvaluateComparisonOperator(
-        static_cast<FundamentalTypeValue<std::int16_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::int16_t>*>(rightCommon),
-        std::less<std::int16_t>(), context);
-    case ValueKind::ushortValue: return EvaluateComparisonOperator(
-        static_cast<FundamentalTypeValue<std::uint16_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::uint16_t>*>(rightCommon),
-        std::less<std::uint16_t>(), context);
-    case ValueKind::intValue: return EvaluateComparisonOperator(
-        static_cast<FundamentalTypeValue<std::int32_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::int32_t>*>(rightCommon),
-        std::less<std::int32_t>(), context);
-    case ValueKind::uintValue: return EvaluateComparisonOperator(
-        static_cast<FundamentalTypeValue<std::uint32_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::uint32_t>*>(rightCommon),
-        std::less<std::uint32_t>(), context);
-    case ValueKind::longValue: return EvaluateComparisonOperator(
-        static_cast<FundamentalTypeValue<std::int64_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::int64_t>*>(rightCommon),
-        std::less<std::int64_t>(), context);
-    case ValueKind::ulongValue: return EvaluateComparisonOperator(
-        static_cast<FundamentalTypeValue<std::uint64_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::uint64_t>*>(rightCommon),
-        std::less<std::uint64_t>(), context);
-    case ValueKind::floatValue: return EvaluateComparisonOperator(
-        static_cast<FundamentalTypeValue<float>*>(leftCommon), static_cast<FundamentalTypeValue<float>*>(rightCommon),
-        std::less<float>(), context);
-    case ValueKind::doubleValue: return EvaluateComparisonOperator(
-        static_cast<FundamentalTypeValue<double>*>(leftCommon), static_cast<FundamentalTypeValue<double>*>(rightCommon),
-        std::less<double>(), context);
-    }
-    return nullptr;
-}
-
-Value* EvaluateGreater(Value* left, Value* right, Context* context)
-{
-    if (!left || !right) return nullptr;
-    ValueKind commonValueKind = CommonValueKind(left->GetValueKind(), right->GetValueKind());
-    Value* leftCommon = left->Convert(commonValueKind, context);
-    Value* rightCommon = right->Convert(commonValueKind, context);
-    switch (commonValueKind)
-    {
-    case ValueKind::byteValue: return EvaluateComparisonOperator(
-        static_cast<FundamentalTypeValue<std::uint8_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::uint8_t>*>(rightCommon),
-        std::greater<std::uint8_t>(), context);
-    case ValueKind::sbyteValue: return EvaluateComparisonOperator(
-        static_cast<FundamentalTypeValue<std::int8_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::int8_t>*>(rightCommon),
-        std::greater<std::int8_t>(), context);
-    case ValueKind::shortValue: return EvaluateComparisonOperator(
-        static_cast<FundamentalTypeValue<std::int16_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::int16_t>*>(rightCommon),
-        std::greater<std::int16_t>(), context);
-    case ValueKind::ushortValue: return EvaluateComparisonOperator(
-        static_cast<FundamentalTypeValue<std::uint16_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::uint16_t>*>(rightCommon),
-        std::greater<std::uint16_t>(), context);
-    case ValueKind::intValue: return EvaluateComparisonOperator(
-        static_cast<FundamentalTypeValue<std::int32_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::int32_t>*>(rightCommon),
-        std::greater<std::int32_t>(), context);
-    case ValueKind::uintValue: return EvaluateComparisonOperator(
-        static_cast<FundamentalTypeValue<std::uint32_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::uint32_t>*>(rightCommon),
-        std::greater<std::uint32_t>(), context);
-    case ValueKind::longValue: return EvaluateComparisonOperator(
-        static_cast<FundamentalTypeValue<std::int64_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::int64_t>*>(rightCommon),
-        std::greater<std::int64_t>(), context);
-    case ValueKind::ulongValue: return EvaluateComparisonOperator(
-        static_cast<FundamentalTypeValue<std::uint64_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::uint64_t>*>(rightCommon),
-        std::greater<std::uint64_t>(), context);
-    case ValueKind::floatValue: return EvaluateComparisonOperator(
-        static_cast<FundamentalTypeValue<float>*>(leftCommon), static_cast<FundamentalTypeValue<float>*>(rightCommon),
-        std::greater<float>(), context);
-    case ValueKind::doubleValue: return EvaluateComparisonOperator(
-        static_cast<FundamentalTypeValue<double>*>(leftCommon), static_cast<FundamentalTypeValue<double>*>(rightCommon),
-        std::greater<double>(), context);
-    }
-    return nullptr;
-}
-
-Value* EvaluateLessOrEqual(Value* left, Value* right, Context* context)
-{
-    if (!left || !right) return nullptr;
-    ValueKind commonValueKind = CommonValueKind(left->GetValueKind(), right->GetValueKind());
-    Value* leftCommon = left->Convert(commonValueKind, context);
-    Value* rightCommon = right->Convert(commonValueKind, context);
-    switch (commonValueKind)
-    {
-    case ValueKind::byteValue: return EvaluateComparisonOperator(
-        static_cast<FundamentalTypeValue<std::uint8_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::uint8_t>*>(rightCommon),
-        std::less_equal<std::uint8_t>(), context);
-    case ValueKind::sbyteValue: return EvaluateComparisonOperator(
-        static_cast<FundamentalTypeValue<std::int8_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::int8_t>*>(rightCommon),
-        std::less_equal<std::int8_t>(), context);
-    case ValueKind::shortValue: return EvaluateComparisonOperator(
-        static_cast<FundamentalTypeValue<std::int16_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::int16_t>*>(rightCommon),
-        std::less_equal<std::int16_t>(), context);
-    case ValueKind::ushortValue: return EvaluateComparisonOperator(
-        static_cast<FundamentalTypeValue<std::uint16_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::uint16_t>*>(rightCommon),
-        std::less_equal<std::uint16_t>(), context);
-    case ValueKind::intValue: return EvaluateComparisonOperator(
-        static_cast<FundamentalTypeValue<std::int32_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::int32_t>*>(rightCommon),
-        std::less_equal<std::int32_t>(), context);
-    case ValueKind::uintValue: return EvaluateComparisonOperator(
-        static_cast<FundamentalTypeValue<std::uint32_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::uint32_t>*>(rightCommon),
-        std::less_equal<std::uint32_t>(), context);
-    case ValueKind::longValue: return EvaluateComparisonOperator(
-        static_cast<FundamentalTypeValue<std::int64_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::int64_t>*>(rightCommon),
-        std::less_equal<std::int64_t>(), context);
-    case ValueKind::ulongValue: return EvaluateComparisonOperator(
-        static_cast<FundamentalTypeValue<std::uint64_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::uint64_t>*>(rightCommon),
-        std::less_equal<std::uint64_t>(), context);
-    case ValueKind::floatValue: return EvaluateComparisonOperator(
-        static_cast<FundamentalTypeValue<float>*>(leftCommon), static_cast<FundamentalTypeValue<float>*>(rightCommon),
-        std::less_equal<float>(), context);
-    case ValueKind::doubleValue: return EvaluateComparisonOperator(
-        static_cast<FundamentalTypeValue<double>*>(leftCommon), static_cast<FundamentalTypeValue<double>*>(rightCommon),
-        std::less_equal<double>(), context);
-    }
-    return nullptr;
-}
-
-Value* EvaluateGreaterOrEqual(Value* left, Value* right, Context* context)
-{
-    if (!left || !right) return nullptr;
-    ValueKind commonValueKind = CommonValueKind(left->GetValueKind(), right->GetValueKind());
-    Value* leftCommon = left->Convert(commonValueKind, context);
-    Value* rightCommon = right->Convert(commonValueKind, context);
-    switch (commonValueKind)
-    {
-    case ValueKind::byteValue: return EvaluateComparisonOperator(
-        static_cast<FundamentalTypeValue<std::uint8_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::uint8_t>*>(rightCommon),
-        std::greater_equal<std::uint8_t>(), context);
-    case ValueKind::sbyteValue: return EvaluateComparisonOperator(
-        static_cast<FundamentalTypeValue<std::int8_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::int8_t>*>(rightCommon),
-        std::greater_equal<std::int8_t>(), context);
-    case ValueKind::shortValue: return EvaluateComparisonOperator(
-        static_cast<FundamentalTypeValue<std::int16_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::int16_t>*>(rightCommon),
-        std::greater_equal<std::int16_t>(), context);
-    case ValueKind::ushortValue: return EvaluateComparisonOperator(
-        static_cast<FundamentalTypeValue<std::uint16_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::uint16_t>*>(rightCommon),
-        std::greater_equal<std::uint16_t>(), context);
-    case ValueKind::intValue: return EvaluateComparisonOperator(
-        static_cast<FundamentalTypeValue<std::int32_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::int32_t>*>(rightCommon),
-        std::greater_equal<std::int32_t>(), context);
-    case ValueKind::uintValue: return EvaluateComparisonOperator(
-        static_cast<FundamentalTypeValue<std::uint32_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::uint32_t>*>(rightCommon),
-        std::greater_equal<std::uint32_t>(), context);
-    case ValueKind::longValue: return EvaluateComparisonOperator(
-        static_cast<FundamentalTypeValue<std::int64_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::int64_t>*>(rightCommon),
-        std::greater_equal<std::int64_t>(), context);
-    case ValueKind::ulongValue: return EvaluateComparisonOperator(
-        static_cast<FundamentalTypeValue<std::uint64_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::uint64_t>*>(rightCommon),
-        std::greater_equal<std::uint64_t>(), context);
-    case ValueKind::floatValue: return EvaluateComparisonOperator(
-        static_cast<FundamentalTypeValue<float>*>(leftCommon), static_cast<FundamentalTypeValue<float>*>(rightCommon),
-        std::greater_equal<float>(), context);
-    case ValueKind::doubleValue: return EvaluateComparisonOperator(
-        static_cast<FundamentalTypeValue<double>*>(leftCommon), static_cast<FundamentalTypeValue<double>*>(rightCommon),
-        std::greater_equal<double>(), context);
     }
     return nullptr;
 }
@@ -1311,13 +781,18 @@ void Evaluator::Visit(otava::ast::IdentifierNode& node)
     scope = scope->SpecializationScope(context);
     Symbol* symbol = scope->Lookup(node.Str(),
         SymbolGroupKind::functionSymbolGroup | SymbolGroupKind::variableSymbolGroup | SymbolGroupKind::classSymbolGroup | 
-        SymbolGroupKind::enumSymbolGroup | SymbolGroupKind::aliasSymbolGroup, ScopeLookup::allScopes, node.GetFullSpan(), context, LookupFlags::none);
+        SymbolGroupKind::enumSymbolGroup | SymbolGroupKind::aliasSymbolGroup | SymbolGroupKind::templateParamSymbolGroup, 
+        ScopeLookup::allScopes, node.GetFullSpan(), context, LookupFlags::none);
     if (symbol)
     {
         if (symbol->IsTypeSymbol())
         {
             TypeSymbol* type = static_cast<TypeSymbol*>(symbol);
             value = context->GetEvaluationContext()->GetTypeValue(context->GetModule(), context->GetNextSymbolId(SymbolKind::typeValueSymbol), type, context);
+        }
+        else if (symbol->IsValueSymbol())
+        {
+            value = static_cast<Value*>(symbol);
         }
         else
         {
@@ -1642,86 +1117,252 @@ void Evaluator::EvaluateBinOp(otava::ast::NodeKind op, otava::ast::Node* left, o
         error = true;
         return;
     }
+    ValueKind commonValueKind = CommonValueKind(leftValue->GetValueKind(), rightValue->GetValueKind());
+    Value* leftCommon = leftValue->Convert(commonValueKind, context);
+    Value* rightCommon = rightValue->Convert(commonValueKind, context);
     switch (op)
     {
     case otava::ast::NodeKind::plusNode:
-    {
-        value = EvaluateAdd(leftValue, rightValue, context);
-        break;
-    }
     case otava::ast::NodeKind::minusNode:
-    {
-        value = EvaluateSub(leftValue, rightValue, context);
-        break;
-    }
     case otava::ast::NodeKind::mulNode:
-    {
-        value = EvaluateMul(leftValue, rightValue, context);
-        break;
-    }
     case otava::ast::NodeKind::divNode:
     {
-        value = EvaluateDiv(leftValue, rightValue, context);
+        switch (commonValueKind)
+        {
+        case ValueKind::byteValue:
+        {
+            value = EvaluateIntegerBinaryOperatorNode(commonValueKind,
+                static_cast<FundamentalTypeValue<std::uint8_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::uint8_t>*>(rightCommon), op, context);
+            break;
+        }
+        case ValueKind::sbyteValue:
+        {
+            value = EvaluateIntegerBinaryOperatorNode(commonValueKind,
+                static_cast<FundamentalTypeValue<std::int8_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::int8_t>*>(rightCommon), op, context);
+            break;
+        }
+        case ValueKind::shortValue:
+        {
+            value = EvaluateIntegerBinaryOperatorNode(commonValueKind,
+                static_cast<FundamentalTypeValue<std::int16_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::int16_t>*>(rightCommon), op, context);
+            break;
+        }
+        case ValueKind::ushortValue:
+        {
+            value = EvaluateIntegerBinaryOperatorNode(commonValueKind,
+                static_cast<FundamentalTypeValue<std::uint16_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::uint16_t>*>(rightCommon), op, context);
+            break;
+        }
+        case ValueKind::intValue:
+        {
+            value = EvaluateIntegerBinaryOperatorNode(commonValueKind,
+                static_cast<FundamentalTypeValue<std::int32_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::int32_t>*>(rightCommon), op, context);
+            break;
+        }
+        case ValueKind::uintValue:
+        {
+            value = EvaluateIntegerBinaryOperatorNode(commonValueKind,
+                static_cast<FundamentalTypeValue<std::uint32_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::uint32_t>*>(rightCommon), op, context);
+            break;
+        }
+        case ValueKind::longValue:
+        {
+            value = EvaluateIntegerBinaryOperatorNode(commonValueKind,
+                static_cast<FundamentalTypeValue<std::int64_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::int64_t>*>(rightCommon), op, context);
+            break;
+        }
+        case ValueKind::ulongValue:
+        {
+            value = EvaluateIntegerBinaryOperatorNode(commonValueKind,
+                static_cast<FundamentalTypeValue<std::uint64_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::uint64_t>*>(rightCommon), op, context);
+            break;
+        }
+        case ValueKind::floatValue:
+        {
+            value = EvaluateFloatingBinaryOperatorNode(commonValueKind,
+                static_cast<FundamentalTypeValue<float>*>(leftCommon), static_cast<FundamentalTypeValue<float>*>(rightCommon), op, context);
+            break;
+        }
+        case ValueKind::doubleValue:
+        {
+            value = EvaluateFloatingBinaryOperatorNode(commonValueKind,
+                static_cast<FundamentalTypeValue<double>*>(leftCommon), static_cast<FundamentalTypeValue<double>*>(rightCommon), op, context);
+            break;
+        }
+        default:
+        {
+            error = true;
+            return;
+        }
+        }
         break;
     }
     case otava::ast::NodeKind::modNode:
-    {
-        value = EvaluateMod(leftValue, rightValue, context);
-        break;
-    }
     case otava::ast::NodeKind::shiftLeftNode:
-    {
-        value = EvaluateShiftLeft(leftValue, rightValue, context);
-        break;
-    }
     case otava::ast::NodeKind::shiftRightNode:
-    {
-        value = EvaluateShiftRight(leftValue, rightValue, context);
-        break;
-    }
     case otava::ast::NodeKind::inclusiveOrNode:
-    {
-        value = EvaluateBitOr(leftValue, rightValue, context);
-        break;
-    }
     case otava::ast::NodeKind::exclusiveOrNode:
-    {
-        value = EvaluateBitXor(leftValue, rightValue, context);
-        break;
-    }
     case otava::ast::NodeKind::andNode:
     {
-        value = EvaluateBitAnd(leftValue, rightValue, context);
+        switch (commonValueKind)
+        {
+        case ValueKind::byteValue:
+        {
+            value = EvaluateIntegerBinaryOperatorNode(commonValueKind,
+                static_cast<FundamentalTypeValue<std::uint8_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::uint8_t>*>(rightCommon), op, context);
+            break;
+        }
+        case ValueKind::sbyteValue:
+        {
+            value = EvaluateIntegerBinaryOperatorNode(commonValueKind,
+                static_cast<FundamentalTypeValue<std::int8_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::int8_t>*>(rightCommon), op, context);
+            break;
+        }
+        case ValueKind::shortValue:
+        {
+            value = EvaluateIntegerBinaryOperatorNode(commonValueKind,
+                static_cast<FundamentalTypeValue<std::int16_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::int16_t>*>(rightCommon), op, context);
+            break;
+        }
+        case ValueKind::ushortValue:
+        {
+            value = EvaluateIntegerBinaryOperatorNode(commonValueKind,
+                static_cast<FundamentalTypeValue<std::uint16_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::uint16_t>*>(rightCommon), op, context);
+            break;
+        }
+        case ValueKind::intValue:
+        {
+            value = EvaluateIntegerBinaryOperatorNode(commonValueKind,
+                static_cast<FundamentalTypeValue<std::int32_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::int32_t>*>(rightCommon), op, context);
+            break;
+        }
+        case ValueKind::uintValue:
+        {
+            value = EvaluateIntegerBinaryOperatorNode(commonValueKind,
+                static_cast<FundamentalTypeValue<std::uint32_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::uint32_t>*>(rightCommon), op, context);
+            break;
+        }
+        case ValueKind::longValue:
+        {
+            value = EvaluateIntegerBinaryOperatorNode(commonValueKind,
+                static_cast<FundamentalTypeValue<std::int64_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::int64_t>*>(rightCommon), op, context);
+            break;
+        }
+        case ValueKind::ulongValue:
+        {
+            value = EvaluateIntegerBinaryOperatorNode(commonValueKind,
+                static_cast<FundamentalTypeValue<std::uint64_t>*>(leftCommon), static_cast<FundamentalTypeValue<std::uint64_t>*>(rightCommon), op, context);
+            break;
+        }
+        default:
+        {
+            error = true;
+            return;
+        }
+        }
         break;
     }
     case otava::ast::NodeKind::equalNode:
-    {
-        value = EvaluateEqual(leftValue, rightValue, context);
-        break;
-    }
     case otava::ast::NodeKind::notEqualNode:
-    {
-        value = EvaluateNotEqual(leftValue, rightValue, context);
-        break;
-    }
     case otava::ast::NodeKind::lessNode:
-    {
-        value = EvaluateLess(leftValue, rightValue, context);
-        break;
-    }
     case otava::ast::NodeKind::greaterNode:
-    {
-        value = EvaluateGreater(leftValue, rightValue, context);
-        break;
-    }
     case otava::ast::NodeKind::lessOrEqualNode:
-    {
-        value = EvaluateLessOrEqual(leftValue, rightValue, context);
-        break;
-    }
     case otava::ast::NodeKind::greaterOrEqualNode:
     {
-        value = EvaluateGreaterOrEqual(leftValue, rightValue, context);
+        switch (commonValueKind)
+        {
+        case ValueKind::boolValue:
+        {
+            switch (op)
+            {
+            case otava::ast::NodeKind::equalNode:
+            {
+                BoolValue* leftBool = static_cast<BoolValue*>(leftCommon);
+                BoolValue* rightBool = static_cast<BoolValue*>(rightCommon);
+                value = context->GetEvaluationContext()->GetBoolValue(leftBool->GetValue() == rightBool->GetValue());
+                break;
+            }
+            case otava::ast::NodeKind::notEqualNode:
+            {
+                BoolValue* leftBool = static_cast<BoolValue*>(leftCommon);
+                BoolValue* rightBool = static_cast<BoolValue*>(rightCommon);
+                value = context->GetEvaluationContext()->GetBoolValue(leftBool->GetValue() != rightBool->GetValue());
+                break;
+            }
+            default:
+            {
+                error = true;
+                return;
+            }
+            }
+            break;
+        }
+        case ValueKind::byteValue:
+        {
+            value = EvaluateComparisonOperatorNode(static_cast<FundamentalTypeValue<std::uint8_t>*>(leftCommon), 
+                static_cast<FundamentalTypeValue<std::uint8_t>*>(rightCommon), op, context);
+            break;
+        }
+        case ValueKind::sbyteValue:
+        {
+            value = EvaluateComparisonOperatorNode(static_cast<FundamentalTypeValue<std::int8_t>*>(leftCommon), 
+                static_cast<FundamentalTypeValue<std::int8_t>*>(rightCommon), op, context);
+            break;
+        }
+        case ValueKind::shortValue:
+        {
+            value = EvaluateComparisonOperatorNode(static_cast<FundamentalTypeValue<std::int16_t>*>(leftCommon), 
+                static_cast<FundamentalTypeValue<std::int16_t>*>(rightCommon), op, context);
+            break;
+        }
+        case ValueKind::ushortValue:
+        {
+            value = EvaluateComparisonOperatorNode(static_cast<FundamentalTypeValue<std::uint16_t>*>(leftCommon), 
+                static_cast<FundamentalTypeValue<std::uint16_t>*>(rightCommon), op, context);
+            break;
+        }
+        case ValueKind::intValue:
+        {
+            value = EvaluateComparisonOperatorNode(static_cast<FundamentalTypeValue<std::int32_t>*>(leftCommon), 
+                static_cast<FundamentalTypeValue<std::int32_t>*>(rightCommon), op, context);
+            break;
+        }
+        case ValueKind::uintValue:
+        {
+            value = EvaluateComparisonOperatorNode(static_cast<FundamentalTypeValue<std::uint32_t>*>(leftCommon), 
+                static_cast<FundamentalTypeValue<std::uint32_t>*>(rightCommon), op, context);
+            break;
+        }
+        case ValueKind::longValue:
+        {
+            value = EvaluateComparisonOperatorNode(static_cast<FundamentalTypeValue<std::int64_t>*>(leftCommon), 
+                static_cast<FundamentalTypeValue<std::int64_t>*>(rightCommon), op, context);
+            break;
+        }
+        case ValueKind::ulongValue:
+        {
+            value = EvaluateComparisonOperatorNode(static_cast<FundamentalTypeValue<std::uint64_t>*>(leftCommon), 
+                static_cast<FundamentalTypeValue<std::uint64_t>*>(rightCommon), op, context);
+            break;
+        }
+        case ValueKind::floatValue:
+        {
+            value = EvaluateComparisonOperatorNode(static_cast<FundamentalTypeValue<float>*>(leftCommon), 
+                static_cast<FundamentalTypeValue<float>*>(rightCommon), op, context);
+            break;
+        }
+        case ValueKind::doubleValue:
+        {
+            value = EvaluateComparisonOperatorNode(static_cast<FundamentalTypeValue<double>*>(leftCommon),
+                static_cast<FundamentalTypeValue<double>*>(rightCommon), op, context);
+            break;
+        }
+        default:
+        {
+            error = true;
+            return;
+        }
+        }
         break;
     }
     default:
@@ -2543,6 +2184,7 @@ Value* TryEvaluate(otava::ast::Node* node, Context* context)
 
 Value* Evaluate(otava::ast::Node* node, Context* context)
 {
+    context->GetEvaluationContext()->Init(context);
     EvaluatingSetter evaluatingSetter(context);
     try
     {

@@ -94,6 +94,7 @@ public:
     void Visit(otava::ast::FunctionDeclaratorNode& node) override;
     void Visit(otava::ast::NewTypeIdNode& node) override;
     void Visit(otava::ast::ArrayNewDeclaratorNode& node) override;
+    void Visit(otava::ast::EllipsisNode& node) override;
     inline void SetCreateTypeSymbol() noexcept { createTypeSymbol = true; }
 private:
     Context* context;
@@ -433,6 +434,17 @@ void TypeResolver::Visit(otava::ast::TypenameSpecifierNode& node)
     if (failed) return;
     if (context->GetFlag(ContextFlags::processingAliasDeclation))
     {
+        Symbol* s = context->GetSymbolTable()->CurrentScope()->GetSymbol();
+        if (s && s->IsClassTypeSymbol())
+        {
+            ClassTypeSymbol* cls = static_cast<ClassTypeSymbol*>(s);
+            TemplateDeclarationSymbol* tds = cls->ParentTemplateDeclaration(context);
+            if (tds->ContainsPack(context))
+            {
+                type = context->GetSymbolTable()->MakeDependentTypeSymbol(node.Clone(), context);
+                return;
+            }
+        }
         context->GetSymbolTable()->PushTopScopeIndex();
         Scope* scope = GetScope(node.NestedNameSpecifier(), context);
         ScopePtr scopePtr(scope, context);
@@ -614,6 +626,12 @@ void TypeResolver::Visit(otava::ast::IdentifierNode& node)
         {
             containerNames = GetContainerNames(currentScope->GetSymbol(), context);
         }
+        std::vector<std::string> fnNsContainerNames;
+        Scope* fnNsScope = context->FnNsScope();
+        if (fnNsScope)
+        {
+            fnNsContainerNames = GetContainerNames(fnNsScope->GetSymbol(), context);
+        }
         Scope* templateScope = context->GetTemplateScope();
         if (templateScope)
         {
@@ -647,9 +665,9 @@ void TypeResolver::Visit(otava::ast::IdentifierNode& node)
         {
             context->AddModule(module);
             ModulePtr modulePtr(module, context);
-            Scope* containerScope = EnterScope(context->GetSymbolTable()->CurrentScope(), containerNames, node.GetFullSpan(), context);
-            ScopePtr scopePtr(containerScope, context);
-            TypeSymbol* typeSymbol = otava::symbols::ResolveType(&node, DeclarationFlags::none, context, 
+            Scope* fnNsScope = EnterScope(context->GetSymbolTable()->GetGlobalNs(context)->GetScope(), fnNsContainerNames, node.GetFullSpan(), context);
+            ScopePtr scopePtr(fnNsScope, context);
+            TypeSymbol* typeSymbol = otava::symbols::ResolveType(&node, DeclarationFlags::none, context,
                 resolverFlags | TypeResolverFlags::dontThrow | TypeResolverFlags::dontLookImports);
             if (typeSymbol)
             {
@@ -657,6 +675,21 @@ void TypeResolver::Visit(otava::ast::IdentifierNode& node)
                 {
                     type = typeSymbol;
                     return;
+                }
+            }
+            if (containerNames != fnNsContainerNames)
+            {
+                Scope* containerScope = EnterScope(context->GetSymbolTable()->CurrentScope(), containerNames, node.GetFullSpan(), context);
+                ScopePtr scopePtr(containerScope, context);
+                TypeSymbol* typeSymbol = otava::symbols::ResolveType(&node, DeclarationFlags::none, context,
+                    resolverFlags | TypeResolverFlags::dontThrow | TypeResolverFlags::dontLookImports);
+                if (typeSymbol)
+                {
+                    if (!typeSymbol->IsForwardClassDeclarationSymbol() || !context->GetFlag(ContextFlags::rejectIncompleteTypes))
+                    {
+                        type = typeSymbol;
+                        return;
+                    }
                 }
             }
         }
@@ -791,6 +824,12 @@ void TypeResolver::Visit(otava::ast::TemplateIdNode& node)
             }
         }
     }
+    std::vector<std::string> fnNsContainerNames;
+    Scope* fnNsScope = context->FnNsScope();
+    if (fnNsScope)
+    {
+        fnNsContainerNames = GetContainerNames(fnNsScope->GetSymbol(), context);
+    }
     soul::ast::FullSpan fullSpan = node.GetFullSpan();
     TypeSymbol* typeSymbol = otava::symbols::ResolveType(node.TemplateName(), DeclarationFlags::none, context, TypeResolverFlags::dontThrow);
     if (!typeSymbol)
@@ -804,12 +843,26 @@ void TypeResolver::Visit(otava::ast::TemplateIdNode& node)
         {
             context->AddModule(module);
             ModulePtr modulePtr(module, context);
-            Scope* containerScope = EnterScope(context->GetSymbolTable()->CurrentScope(), containerNames, node.GetFullSpan(), context);
-            ScopePtr scopePtr(containerScope, context);
-            typeSymbol = otava::symbols::ResolveType(node.TemplateName(), DeclarationFlags::none, context, TypeResolverFlags::dontThrow);
-            if (typeSymbol)
+            if (!fnNsContainerNames.empty())
             {
-                break;
+                Scope* fnNsScope = EnterScope(context->GetSymbolTable()->GetGlobalNs(context)->GetScope(), fnNsContainerNames, node.GetFullSpan(), context);
+                ScopePtr scopePtr(fnNsScope, context);
+                typeSymbol = otava::symbols::ResolveType(node.TemplateName(), DeclarationFlags::none, context,
+                    TypeResolverFlags::dontThrow | TypeResolverFlags::dontLookImports);
+                if (typeSymbol)
+                {
+                    break;
+                }
+            }
+            if (containerNames != fnNsContainerNames)
+            {
+                Scope* containerScope = EnterScope(context->GetSymbolTable()->CurrentScope(), containerNames, node.GetFullSpan(), context);
+                ScopePtr scopePtr(containerScope, context);
+                typeSymbol = otava::symbols::ResolveType(node.TemplateName(), DeclarationFlags::none, context, TypeResolverFlags::dontThrow);
+                if (typeSymbol)
+                {
+                    break;
+                }
             }
         }
     }
@@ -828,12 +881,30 @@ void TypeResolver::Visit(otava::ast::TemplateIdNode& node)
     }
     ClassTypeSymbol* classTemplate = nullptr;
     TemplateDeclarationSymbol* templateDeclaration = nullptr;
-    if (typeSymbol->IsClassTypeSymbol())
+    if (typeSymbol->IsClassGroupTypeSymbol())
+    {
+        ClassGroupTypeSymbol* classGroupType = static_cast<ClassGroupTypeSymbol*>(typeSymbol);
+        ClassGroupSymbol* classGroup = classGroupType->GetClassGroup();
+        const std::vector<ClassTypeSymbol*>& classes = classGroup->Classes(context);
+        if (classes.empty())
+        {
+            ThrowException("class group '" + classGroup->Name() + "' contains no classes", node.GetFullSpan(), context);
+        }
+        classTemplate = classes.front();
+        templateDeclaration = classTemplate->ParentTemplateDeclaration(context);
+    }
+    else if (typeSymbol->IsClassTypeSymbol())
     {
         classTemplate = static_cast<ClassTypeSymbol*>(typeSymbol);
         templateDeclaration = classTemplate->ParentTemplateDeclaration(context);
     }
+    else if (typeSymbol->IsAliasTypeSymbol())
+    {
+        AliasTypeSymbol* aliasType = static_cast<AliasTypeSymbol*>(typeSymbol);
+        templateDeclaration = aliasType->ParentTemplateDeclaration(context);
+    }
     std::vector<Symbol*> templateArgs;
+    TemplateArgsSetter argsSetter(context, &templateArgs);
     Cardinality n = Cardinality(node.Items().size());
     for (Index i = Index(0); i < ToIndex(n); ++i)
     {
@@ -861,12 +932,26 @@ void TypeResolver::Visit(otava::ast::TemplateIdNode& node)
             for (Module* module : importedModules)
             {
                 ModulePtr modulePtr(module, context);
-                Scope* containerScope = EnterScope(context->GetSymbolTable()->CurrentScope(), containerNames, node.GetFullSpan(), context);
-                ScopePtr scopePtr(containerScope, context);
-                templateArg = otava::symbols::ResolveType(argItem, DeclarationFlags::none, context, TypeResolverFlags::dontThrow);
-                if (templateArg)
+                if (!fnNsContainerNames.empty())
                 {
-                    break;
+                    Scope* fnNsScope = EnterScope(context->GetSymbolTable()->GetGlobalNs(context)->GetScope(), fnNsContainerNames, node.GetFullSpan(), context);
+                    ScopePtr scopePtr(fnNsScope, context);
+                    templateArg = otava::symbols::ResolveType(argItem, DeclarationFlags::none, context,
+                        TypeResolverFlags::dontThrow | TypeResolverFlags::dontLookImports);
+                    if (templateArg)
+                    {
+                        break;
+                    }
+                }
+                if (containerNames != fnNsContainerNames)
+                {
+                    Scope* containerScope = EnterScope(context->GetSymbolTable()->CurrentScope(), containerNames, node.GetFullSpan(), context);
+                    ScopePtr scopePtr(containerScope, context);
+                    templateArg = otava::symbols::ResolveType(argItem, DeclarationFlags::none, context, TypeResolverFlags::dontThrow);
+                    if (templateArg)
+                    {
+                        break;
+                    }
                 }
             }
         }
@@ -1035,6 +1120,37 @@ void TypeResolver::Visit(otava::ast::ArrayNewDeclaratorNode& node)
 {
     if (failed) return;
     size = BindExpression(&node, context);
+}
+
+void TypeResolver::Visit(otava::ast::EllipsisNode& node)
+{
+    if (failed) return;
+    std::vector<Symbol*>* templateArgs = context->TemplateArgs();
+    if (templateArgs)
+    {
+        Symbol* templateArg = templateArgs->back();
+        if (templateArg->IsTemplateParameterSymbol())
+        {
+            TemplateParameterSymbol* templateParameterSymbol = static_cast<TemplateParameterSymbol*>(templateArg);
+            if (templateParameterSymbol->IsPack())
+            {
+                // type = context->GetSymbolTable()->MakeExpandPackSymbol(templateParameterSymbol, context); TODO
+                templateArgs->pop_back();
+            }
+            else
+            {
+                ThrowException("pack expected", node.GetFullSpan(), context);
+            }
+        }
+        else
+        {
+            ThrowException("template paramter symbol expected", node.GetFullSpan(), context);
+        }
+    }
+    else
+    {
+        ThrowException("template args not set", node.GetFullSpan(), context);
+    }
 }
 
 TypeSymbol* ResolveType(otava::ast::Node* node, DeclarationFlags flags, Context* context)

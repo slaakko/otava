@@ -370,6 +370,9 @@ public:
     inline void SetCompoundLevel(int level) { compoundLevel = level; }
     inline void SetSkipInvokeCheckingSet(std::unordered_set<std::string>* skipInvokeCheckingSet_) noexcept { skipInvokeCheckingSet = skipInvokeCheckingSet_; }
     inline std::unordered_set<std::string>* SkipInvokeCheckingSet() const noexcept { return skipInvokeCheckingSet; }
+    void PushTemplateArgs(std::vector<Symbol*>* templateArgs_);
+    void PopTemplateArgs();
+    inline std::vector<Symbol*>* TemplateArgs() const noexcept { return templateArgs; }
 private:
     Module* module;
     Module* compileUnitModule;
@@ -474,6 +477,8 @@ private:
     bool evaluating;
     bool binding;
     int compoundLevel;
+    std::vector<Symbol*>* templateArgs;
+    std::stack<std::vector<Symbol*>*> templateArgsStack;
 };
 
 class FlagSetter
@@ -596,6 +601,21 @@ public:
     ~CallerFnSetter()
     {
         context->PopCallerFn();
+    }
+private:
+    Context* context;
+};
+
+class TemplateArgsSetter
+{
+public:
+    TemplateArgsSetter(Context* context_, std::vector<Symbol*>* templateArgs) : context(context_)
+    {
+        context->PushTemplateArgs(templateArgs);
+    }
+    ~TemplateArgsSetter()
+    {
+        context->PopTemplateArgs();
     }
 private:
     Context* context;

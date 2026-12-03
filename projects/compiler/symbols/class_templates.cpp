@@ -337,7 +337,7 @@ std::string ClassTemplateSpecializationSymbol::FullName(Context* context) const
     std::string specializationName;
     ClassTypeSymbol* classTemplate = ClassTemplate(context);
     specializationName.append(classTemplate->FullName(context));
-    if (!classTemplate->IsExplicitSpecialization(context))
+    if (!classTemplate->IsExplicitSpecialization(context) && !classTemplate->IsPartialSpecialization(context))
     {
         specializationName.append(1, '<');
         const std::vector<Symbol*>& templateArgs = TemplateArguments(context);
@@ -702,6 +702,10 @@ ClassTemplateSpecializationSymbol* InstantiateClassTemplate(ClassTypeSymbol* cla
     {
         argCount = Cardinality(0);
     }
+    else if (classTemplate->IsPartialSpecialization(context))
+    {
+        argCount = arity;
+    }
     if (argCount > arity)
     {
         ThrowException("otava.symbols.class_templates: wrong number of template args for instantiating class template '" + classTemplate->Name() + "'", fullSpan, context);
@@ -715,6 +719,7 @@ ClassTemplateSpecializationSymbol* InstantiateClassTemplate(ClassTypeSymbol* cla
     ScopePtr instantiationScopePtr;
     InstantiationScope instantiationScope(context->GetModule(), specialization->GetScope());
     std::vector<std::unique_ptr<BoundTemplateParameterSymbol>> boundTemplateParameters;
+    Index specializationArgIndex = Index(0);
     for (Index i = Index(0); i < ToIndex(arity); ++i)
     {
         TemplateParameterSymbol* templateParameter = templateDeclaration->TemplateParameters(context)[ToUnderlying(i)];
@@ -726,7 +731,8 @@ ClassTemplateSpecializationSymbol* InstantiateClassTemplate(ClassTypeSymbol* cla
             {
                 ScopePtr instantiationScopePtr(&instantiationScope, context);
                 templateArg = ResolveType(defaultTemplateArgNode, DeclarationFlags::none, context);
-                if (Cardinality(specialization->TemplateArguments(context).size()) < arity)
+                const std::vector<Symbol*>& ta = specialization->TemplateArguments(context);
+                if (Cardinality(ta.size()) < arity)
                 {
                     std::vector<Symbol*> newTemplateArgs(templateArgs);
                     newTemplateArgs.push_back(templateArg);
@@ -742,36 +748,115 @@ ClassTemplateSpecializationSymbol* InstantiateClassTemplate(ClassTypeSymbol* cla
         {
             templateArg = templateArgs[ToUnderlying(i)];
         }
-        if (templateArg->IsTypeSymbol())
+        TypeSymbol* sp = classTemplate->Specialization(context);
+        if (sp)
         {
-            TypeSymbol* templateArgType = static_cast<TypeSymbol*>(templateArg);
-            TypeSymbol* specialization = classTemplate->Specialization(context);
-            if (specialization)
+            Cardinality specializationArgCount = GetSpecializationArgCount(sp, context);
+            TypeSymbol* templateArgType = nullptr;
+            Value* templateArgValue = nullptr;
+            if (templateArg->IsTypeSymbol())
             {
-                CompoundTypeSymbol* specializationArgType = GetCompoundSpecializationArgType(specialization, i, context);
+                templateArgType = static_cast<TypeSymbol*>(templateArg);
+            }
+            else
+            {
+                templateArgValue = static_cast<Value*>(templateArg);
+            }
+            if (specializationArgIndex < ToIndex(specializationArgCount))
+            {
+                CompoundTypeSymbol* specializationArgType = GetCompoundSpecializationArgType(sp, specializationArgIndex, context);
                 if (specializationArgType)
                 {
                     templateArg = templateArgType->RemoveDerivations(specializationArgType->GetDerivations(), context);
+                    ++specializationArgIndex;
                 }
                 else
                 {
-                    ClassTemplateSpecializationSymbol* specializationArgType = GetClassTemplateSpecializationArgType(specialization, i, context);
-                    if (!specializationArgType)
+                    ClassTemplateSpecializationSymbol* specializationArgType = GetClassTemplateSpecializationArgType(sp, specializationArgIndex, context);
+                    if (specializationArgType)
                     {
-                        TypeSymbol* spArgType = GetSpecializationArgType(specialization, i, context);
-                        if (spArgType)
+                        ++specializationArgIndex;
+                    }
+                    else
+                    {
+                        bool resolved = false;
+                        while (!resolved && specializationArgIndex < ToIndex(specializationArgCount))
                         {
-                            templateArg = spArgType;
+                            Symbol* spArg = GetSpecializationArg(sp, specializationArgIndex, context);
+                            if (spArg)
+                            {
+                                if (spArg->IsTypeSymbol())
+                                {
+                                    templateArg = templateArgs[ToUnderlying(specializationArgIndex)];
+                                    ++specializationArgIndex;
+                                    resolved = true;
+                                }
+                                else
+                                {
+                                    ClassGroupSymbol* group = classTemplate->Group(context);
+                                    if (group)
+                                    {
+                                        ClassTypeSymbol* pt = group->GetPrimaryClassTemplate(context);
+                                        if (pt)
+                                        {
+                                            TemplateDeclarationSymbol* templateDeclaration = pt->ParentTemplateDeclaration(context);
+                                            if (templateDeclaration)
+                                            {
+                                                const std::vector<TemplateParameterSymbol*>& tparams = templateDeclaration->TemplateParameters(context);
+                                                if (ToUnderlying(specializationArgIndex) >= 0 &&
+                                                    ToUnderlying(specializationArgIndex) < ToUnderlying(ToIndex(Cardinality(tparams.size()))))
+                                                {
+                                                    TemplateParameterSymbol* tp = tparams[ToUnderlying(specializationArgIndex)];
+                                                    BoundTemplateParameterSymbol* boundTemplateParameter = new BoundTemplateParameterSymbol(context->GetModule(),
+                                                        context->GetNextSymbolId(SymbolKind::boundTemplateParameterSymbol), tp->Name());
+                                                    boundTemplateParameter->SetTemplateParameterSymbol(tp);
+                                                    boundTemplateParameter->SetBoundSymbol(spArg);
+                                                    std::unique_ptr<BoundTemplateParameterSymbol> p(boundTemplateParameter);
+                                                    boundTemplateParameters.push_back(std::move(p));
+                                                    instantiationScope.Install(boundTemplateParameter, context);
+                                                    context->GetSymbolTable()->MapSymbol(boundTemplateParameter, context);
+                                                }
+                                                else
+                                                {
+                                                    ThrowException("otava.symbols.templates: invalid specialization argument index", fullSpan, context);
+                                                }
+                                            }
+                                            else
+                                            {
+                                                ThrowException("otava.symbols.templates: template declaration not found", fullSpan, context);
+                                            }
+                                        }
+                                        else
+                                        {
+                                            ThrowException("otava.symbols.templates: primary class template not found", fullSpan, context);
+                                        }
+                                    }
+                                    else
+                                    {
+                                        ThrowException("otava.symbols.templates: class group not found", fullSpan, context);
+                                    }
+                                    ++specializationArgIndex;
+                                }
+                            }
+                            else
+                            {
+                                ThrowException("otava.symbols.templates: specialization argument not resolved", fullSpan, context);
+                            }
                         }
-                        else
+                        if (!resolved)
                         {
-                            ThrowException("otava.symbols.templates: specialization argument type not resolved", fullSpan, context);
+                            ThrowException("otava.symbols.templates: specialization argument not resolved", fullSpan, context);
                         }
                     }
                 }
             }
+            else
+            {
+                ThrowException("otava.symbols.templates: invalid specialization argument index " + std::to_string(ToUnderlying(specializationArgIndex)) + 
+                    ", count=" + std::to_string(ToUnderlying(specializationArgCount)), fullSpan, context);
+            }
         }
-        BoundTemplateParameterSymbol* boundTemplateParameter = new BoundTemplateParameterSymbol(context->GetModule(), 
+        BoundTemplateParameterSymbol* boundTemplateParameter = new BoundTemplateParameterSymbol(context->GetModule(),
             context->GetNextSymbolId(SymbolKind::boundTemplateParameterSymbol), templateParameter->Name());
         boundTemplateParameter->SetTemplateParameterSymbol(templateParameter);
         boundTemplateParameter->SetBoundSymbol(templateArg);
@@ -835,7 +920,17 @@ ClassTemplateSpecializationSymbol* GetClassTemplateSpecializationArgType(TypeSym
     return nullptr;
 }
 
-TypeSymbol* GetSpecializationArgType(TypeSymbol* specialization, Index index, Context* context)
+Cardinality GetSpecializationArgCount(TypeSymbol* specialization, Context* context)
+{
+    if (specialization->IsClassTemplateSpecializationSymbol())
+    {
+        ClassTemplateSpecializationSymbol* specializationSymbol = static_cast<ClassTemplateSpecializationSymbol*>(specialization);
+        return Cardinality(specializationSymbol->TemplateArguments(context).size());
+    }
+    return Cardinality(0);
+}
+
+Symbol* GetSpecializationArg(TypeSymbol* specialization, Index index, Context* context)
 {
     if (specialization->IsClassTemplateSpecializationSymbol())
     {
@@ -843,10 +938,7 @@ TypeSymbol* GetSpecializationArgType(TypeSymbol* specialization, Index index, Co
         if (index >= Index(0) && index < Index(specializationSymbol->TemplateArguments(context).size()))
         {
             Symbol* specializationArg = specializationSymbol->TemplateArguments(context)[ToUnderlying(index)];
-            if (specializationArg->IsTypeSymbol())
-            {
-                return static_cast<TypeSymbol*>(specializationArg);
-            }
+            return specializationArg;
         }
     }
     return nullptr;

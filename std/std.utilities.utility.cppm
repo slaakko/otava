@@ -1,5 +1,6 @@
 export module std.utilities.utility;
 
+import std.type.fundamental;
 import std.type_traits;
 import std.trace;
 import std.rt;

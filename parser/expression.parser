@@ -680,7 +680,7 @@ parser ExpressionParser
             |   TypenameSpecifier(context):typenameSpecifier2
                 { 
                     span = lexer.GetSpan(pos); 
-                    expr.reset(new otava::ast::InvokeExprNode(span, lexer.File(), simpleTypeSpecifier2)); 
+                    expr.reset(new otava::ast::InvokeExprNode(span, lexer.File(), typenameSpecifier2)); 
                 } 
                 BracedInitList(context):args5{ expr->AddNode(args5); }
             |   ConceptGuard(context):conceptGuard IntrinsicInvokeExpr(context):invokeExpr{ span = lexer.GetSpan(pos); expr.reset(invokeExpr); }

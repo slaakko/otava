@@ -2373,7 +2373,6 @@ void BoundMemberExprNode::ModifyTypes(const soul::ast::FullSpan& fullSpan, Conte
     member->ModifyTypes(fullSpan, context);
 }
 
-
 ClassConstructorCallData::ClassConstructorCallData() : callsClassConstructor(false), cls(nullptr), firstArg(nullptr), destructor(nullptr)
 {
 }

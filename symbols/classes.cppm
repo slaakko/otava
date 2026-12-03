@@ -135,6 +135,7 @@ public:
     TypeSymbol* Specialization(Context* context) const;
     void SetSpecialization(TypeSymbol* specialization_, Context* context) noexcept;
     bool IsExplicitSpecialization(Context* context) const noexcept;
+    bool IsPartialSpecialization(Context* context) const noexcept;
     inline int Level() const noexcept { return level; }
     inline void SetLevel(int level_) noexcept { level = level_; }
     std::int32_t NextFunctionIndex() noexcept;

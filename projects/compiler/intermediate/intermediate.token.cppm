@@ -1,5 +1,5 @@
 
-// this file has been automatically generated from 'D:/work/otava/projects/compiler/intermediate/intermediate.token' using soul lexer generator version 0.3.6
+// this file has been automatically generated from 'D:/work/otava/projects/compiler/intermediate/intermediate.token' using soul lexer generator version 0.3.7
 
 export module otava.intermediate.token;
 

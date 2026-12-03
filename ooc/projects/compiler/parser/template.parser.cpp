@@ -1,5 +1,5 @@
 
-// this file has been automatically generated from 'D:/work/otava/ooc/projects/compiler/parser/template.parser' using soul parser generator ospg version 0.3.4
+// this file has been automatically generated from 'D:/work/otava/ooc/projects/compiler/parser/template.parser' using soul parser generator ospg version 0.3.7
 
 module otava.parser.templates;
 
@@ -1939,7 +1939,7 @@ soul::parser::Match TemplateParser<LexerT>::TemplateArgument(LexerT& lexer, otav
                         soul::parser::Match match(true);
                         if (match.hit)
                         {
-                            pass = otava::symbols::TemplateArgCanBeTypeId(templateIdNode, index);
+                            pass = otava::symbols::TemplateArgCanBeTypeId(templateIdNode, index, context);
                         }
                         if (match.hit && !pass)
                         {
